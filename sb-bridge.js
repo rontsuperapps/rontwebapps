@@ -17,7 +17,7 @@
     // ANON key (publik, aman di frontend karena dilindungi RLS).
     // Dashboard Supabase > Project Settings > API > "anon public".
     // JANGAN pernah memakai service_role key di sini.
-    anonKey: 'ISI_ANON_KEY_DI_SINI',
+    anonKey: 'sb_publishable_kmvM9pSE-b8ZW8W9SLweRQ_Mgpbbf0t',
     tz: 'Asia/Jakarta',
     table: 'data_config',
     deltaOverlapMs: 2000
