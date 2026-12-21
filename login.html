@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#07192F">
+<title>Masuk - Ront Apps</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--text:#0f172a;--muted:#64748b;--line:#dfe3ea;--accent:#0b2545;--accent-h:#16335c;--on-accent:#fff;--err:#b91c1c;--errbg:#fef2f2;--ok:#166534;--okbg:#f0fdf4;--ring:rgba(11,37,69,.2)}
+@media(prefers-color-scheme:dark){:root{--bg:#0a111d;--card:#111b2c;--text:#e6ebf3;--muted:#93a1b5;--line:#243247;--accent:#4c8dff;--accent-h:#3a7bec;--on-accent:#06101f;--err:#fca5a5;--errbg:#2b1317;--ok:#86efac;--okbg:#0f2418;--ring:rgba(76,141,255,.3)}}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+.card{width:100%;max-width:400px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:32px 28px}
+.card.wide{max-width:520px}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:28px;font-weight:600;font-size:16px}
+.brand img{width:28px;height:28px;border-radius:6px}
+h1{margin:0 0 6px;font-size:22px;line-height:1.25;font-weight:650;letter-spacing:-.01em}
+.sub{margin:0 0 24px;color:var(--muted)}
+label{display:block;margin:0 0 6px;font-size:13px;font-weight:500}
+.field{margin-bottom:16px}
+input,select{width:100%;height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--text);font:inherit;outline:none;transition:border-color .15s,box-shadow .15s}
+select option{color:#0f172a}
+input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--ring)}
+input.otp{text-align:center;font-size:24px;letter-spacing:.5em;font-variant-numeric:tabular-nums;padding-left:.5em}
+.pw{position:relative}.pw input{padding-right:84px}
+.pw button{position:absolute;right:4px;top:4px;height:36px;padding:0 10px;background:none;border:0;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;border-radius:6px}
+.pw button:hover{color:var(--text)}
+.grid{display:grid;gap:0 14px}
+@media(min-width:560px){.grid.two{grid-template-columns:1fr 1fr}}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg label{margin:0;display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;font-weight:400;font-size:15px;cursor:pointer}
+.seg input{width:auto;height:auto;accent-color:var(--accent)}
+.seg label:has(input:checked){border-color:var(--accent);box-shadow:0 0 0 3px var(--ring)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:44px;border:0;border-radius:8px;background:var(--accent);color:var(--on-accent);font:inherit;font-weight:600;cursor:pointer;text-decoration:none;transition:background .15s}
+.btn:hover{background:var(--accent-h)}
+.btn:disabled{opacity:.6;cursor:default}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+.btn.ghost:hover{background:var(--bg)}
+.link{background:none;border:0;padding:0;color:var(--accent);font:inherit;font-size:14px;cursor:pointer}
+.link:hover{text-decoration:underline}.link:disabled{color:var(--muted);text-decoration:none;cursor:default}
+.row{display:flex;justify-content:space-between;align-items:center;margin:-4px 0 20px}
+.foot{margin-top:22px;text-align:center;color:var(--muted);font-size:14px}
+.alert{display:none;margin-bottom:16px;padding:10px 12px;border-radius:8px;font-size:14px}
+.alert.show{display:block}.alert.err{background:var(--errbg);color:var(--err)}.alert.ok{background:var(--okbg);color:var(--ok)}
+.spin{width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:r .7s linear infinite;display:none}
+.busy .spin{display:inline-block}
+@keyframes r{to{transform:rotate(360deg)}}
+.steps{display:flex;gap:6px;margin:0 0 22px;padding:0;list-style:none}
+.steps li{flex:1;padding-top:8px;border-top:3px solid var(--line);font-size:12px;color:var(--muted)}
+.steps li.on{border-color:var(--accent);color:var(--text);font-weight:500}
+.status{display:flex;align-items:center;gap:10px;margin:18px 0;padding:12px;border:1px solid var(--line);border-radius:8px;font-size:14px}
+.status .spin{display:inline-block;color:var(--accent)}
+.hint{margin:6px 0 0;font-size:13px;color:var(--muted)}
+[data-view]{display:none}[data-view].on{display:block}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:2s!important}}
+</style>
+</head>
+<body>
+<main class="card" id="card">
+  <div class="brand"><img src="icons/icon-192.png" alt=""><span>Ront Apps</span></div>
+  <div class="alert" id="alert" role="alert"></div>
+
+  <!-- MASUK -->
+  <section data-view="login">
+    <h1>Masuk ke akun Anda</h1>
+    <p class="sub">Gunakan NIK atau email yang terdaftar.</p>
+    <form id="fLogin" novalidate>
+      <div class="field"><label for="lId">NIK atau email</label>
+        <input id="lId" autocomplete="username" autocapitalize="none" spellcheck="false"></div>
+      <div class="field"><label for="lPw">Password</label>
+        <div class="pw"><input id="lPw" type="password" autocomplete="current-password"><button type="button" data-toggle="lPw">Tampilkan</button></div></div>
+      <div class="row"><label style="margin:0;font-weight:400;display:flex;gap:8px;align-items:center"><input id="lRem" type="checkbox" style="width:auto;height:auto"> Ingat NIK/email</label>
+        <button type="button" class="link" data-go="forgot1">Lupa password?</button></div>
+      <button class="btn" type="submit"><span class="spin"></span><span class="t">Masuk</span></button>
+    </form>
+    <p class="foot">Belum punya akun? <button class="link" data-go="register">Daftar</button></p>
+  </section>
+
+  <!-- DAFTAR -->
+  <section data-view="register">
+    <h1>Buat akun</h1>
+    <p class="sub">Isi data Anda. Akun aktif setelah disetujui administrator.</p>
+    <form id="fReg" novalidate>
+      <div class="field"><label for="rCo">Perusahaan</label><select id="rCo"><option value="">Memuat…</option></select></div>
+      <div class="grid two">
+        <div class="field"><label for="rName">Nama lengkap</label><input id="rName" autocomplete="name"></div>
+        <div class="field"><label for="rNik">NIK karyawan</label><input id="rNik" inputmode="numeric" autocomplete="off"></div>
+        <div class="field"><label for="rMail">Email</label><input id="rMail" type="email" autocomplete="email" autocapitalize="none"></div>
+        <div class="field"><label for="rTel">Nomor telepon</label><input id="rTel" type="tel" autocomplete="tel"></div>
+        <div class="field"><label for="rPw">Password</label><div class="pw"><input id="rPw" type="password" autocomplete="new-password"><button type="button" data-toggle="rPw">Tampilkan</button></div></div>
+        <div class="field"><label for="rPw2">Konfirmasi password</label><div class="pw"><input id="rPw2" type="password" autocomplete="new-password"><button type="button" data-toggle="rPw2">Tampilkan</button></div></div>
+      </div>
+      <p class="hint" style="margin:-6px 0 16px">Minimal 8 karakter, kombinasi huruf dan angka.</p>
+      <div class="field"><label>Peran</label>
+        <div class="seg"><label><input type="radio" name="rRole" value="helpdesk" checked> Helpdesk</label><label><input type="radio" name="rRole" value="guest"> Guest</label></div></div>
+      <button class="btn" type="submit"><span class="spin"></span><span class="t">Daftar</span></button>
+    </form>
+    <p class="foot">Sudah punya akun? <button class="link" data-go="login">Masuk</button></p>
+  </section>
+
+  <!-- AKTIVASI TELEGRAM + PERSETUJUAN -->
+  <section data-view="telegram">
+    <ol class="steps"><li class="on">Data akun</li><li id="stTg" class="on">Telegram</li><li id="stAp">Persetujuan</li></ol>
+    <div id="tgWait">
+      <h1>Hubungkan Telegram</h1>
+      <p class="sub">Buka bot Telegram dan tekan Start. Telegram dipakai untuk kode OTP dan pemberitahuan persetujuan.</p>
+      <a class="btn" id="tgLink" href="#" target="_blank" rel="noopener">Buka Telegram</a>
+      <div class="status"><span class="spin"></span><span>Menunggu Anda menekan Start di Telegram…</span></div>
+    </div>
+    <div id="tgApprove" style="display:none">
+      <h1>Menunggu persetujuan</h1>
+      <p class="sub">Telegram sudah terhubung. Permintaan Anda dikirim ke administrator. Halaman ini diperbarui otomatis setelah ada keputusan.</p>
+      <div class="status"><span class="spin"></span><span>Menunggu keputusan administrator…</span></div>
+    </div>
+    <div id="tgDone" style="display:none">
+      <h1 id="tgDoneTitle"></h1><p class="sub" id="tgDoneText"></p>
+      <button class="btn" data-go="login">Ke halaman masuk</button>
+    </div>
+  </section>
+
+  <!-- LUPA PASSWORD 1: identitas -->
+  <section data-view="forgot1">
+    <h1>Reset password</h1>
+    <p class="sub">Kami mengirim kode OTP 6 digit ke Telegram yang terhubung dengan akun Anda.</p>
+    <form id="fF1" novalidate>
+      <div class="field"><label for="fId">NIK atau email</label><input id="fId" autocomplete="username" autocapitalize="none"></div>
+      <button class="btn" type="submit"><span class="spin"></span><span class="t">Kirim kode OTP</span></button>
+    </form>
+    <p class="foot"><button class="link" data-go="login">Kembali ke halaman masuk</button></p>
+  </section>
+
+  <!-- LUPA PASSWORD 2: OTP -->
+  <section data-view="forgot2">
+    <h1>Masukkan kode OTP</h1>
+    <p class="sub">Cek pesan dari bot Telegram. Kode berlaku 5 menit.</p>
+    <form id="fF2" novalidate>
+      <div class="field"><label for="fOtp">Kode OTP</label><input id="fOtp" class="otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000"></div>
+      <button class="btn" type="submit"><span class="spin"></span><span class="t">Verifikasi</span></button>
+    </form>
+    <p class="foot">Tidak menerima kode? <button class="link" id="resend" type="button">Kirim ulang</button></p>
+  </section>
+
+  <!-- LUPA PASSWORD 3: password baru -->
+  <section data-view="forgot3">
+    <h1>Buat password baru</h1>
+    <p class="sub">Minimal 8 karakter, kombinasi huruf dan angka.</p>
+    <form id="fF3" novalidate>
+      <div class="field"><label for="nPw">Password baru</label><div class="pw"><input id="nPw" type="password" autocomplete="new-password"><button type="button" data-toggle="nPw">Tampilkan</button></div></div>
+      <div class="field"><label for="nPw2">Konfirmasi password baru</label><div class="pw"><input id="nPw2" type="password" autocomplete="new-password"><button type="button" data-toggle="nPw2">Tampilkan</button></div></div>
+      <button class="btn" type="submit"><span class="spin"></span><span class="t">Simpan password</span></button>
+    </form>
+  </section>
+</main>
+
+<script>
+/* Ganti dengan URL Edge Function Anda: https://<project-ref>.supabase.co/functions/v1/auth-api */
+const API = 'https://deoteklzfinpxmjwibtt.supabase.co/functions/v1/auth-api';
+
+const $ = (s, r = document) => r.querySelector(s);
+const PW_RE = /^(?=.*[A-Za-z])(?=.*\d).{8,72}$/;
+const PW_MSG = 'Password minimal 8 karakter dan mengandung huruf serta angka.';
+let view = 'login', pollTimer = null, resendTimer = null, ctx = { id: '', otp: '' };
+
+async function api(action, body) {
+  let r, j;
+  try {
+    r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, ...body }) });
+    j = await r.json();
+  } catch (e) { throw new Error('Tidak dapat terhubung ke server. Periksa koneksi internet Anda.'); }
+  if (!j.ok) { const e = new Error(j.error || 'Terjadi kesalahan.'); e.data = j; throw e; }
+  return j;
+}
+function notify(type, msg) { const a = $('#alert'); a.className = msg ? 'alert show ' + type : 'alert'; a.textContent = msg || ''; }
+function busy(form, on) { const b = $('button[type=submit]', form); b.disabled = on; b.classList.toggle('busy', on); }
+function go(name) {
+  notify('', ''); clearInterval(pollTimer);
+  if (name !== 'forgot2') clearInterval(resendTimer);
+  view = name;
+  document.querySelectorAll('[data-view]').forEach(s => s.classList.toggle('on', s.dataset.view === name));
+  $('#card').classList.toggle('wide', name === 'register');
+  document.title = ({ login: 'Masuk', register: 'Daftar' }[name] || 'Akun') + ' - Ront Apps';
+  const f = $('[data-view="' + name + '"] input:not([type=radio]):not([type=checkbox]), [data-view="' + name + '"] select'); if (f) f.focus();
+  if (name === 'register') loadCompanies();
+}
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-go]'); if (g) go(g.dataset.go);
+  const t = e.target.closest('[data-toggle]');
+  if (t) { const i = $('#' + t.dataset.toggle); const show = i.type === 'password'; i.type = show ? 'text' : 'password'; t.textContent = show ? 'Sembunyikan' : 'Tampilkan'; }
+});
+
+/* ---------- Masuk ---------- */
+$('#fLogin').addEventListener('submit', async e => {
+  e.preventDefault(); const f = e.target;
+  const identifier = $('#lId').value.trim(), password = $('#lPw').value;
+  if (!identifier || !password) return notify('err', 'NIK/Email dan password wajib diisi.');
+  busy(f, true); notify('', '');
+  try {
+    const r = await api('login', { identifier, password });
+    $('#lRem').checked ? localStorage.setItem('ront_login_id', identifier) : localStorage.removeItem('ront_login_id');
+    localStorage.setItem('ront_session_token', r.session.access_token);
+    localStorage.setItem('ront_refresh_token', r.session.refresh_token);
+    localStorage.setItem('ront_session_exp', String(r.session.expires_at));
+    localStorage.setItem('ront_user', JSON.stringify(r.user));
+    location.replace('index.html');
+  } catch (err) {
+    busy(f, false);
+    if (err.data && err.data.code === 'TELEGRAM_REQUIRED') { startTelegram(err.data.link_token, err.data.telegram_url); return; }
+    notify('err', err.message);
+  }
+});
+
+/* ---------- Daftar ---------- */
+let companiesLoaded = false;
+async function loadCompanies() {
+  if (companiesLoaded) return;
+  const sel = $('#rCo');
+  try {
+    const r = await api('companies', {});
+    sel.innerHTML = '<option value="">Pilih perusahaan</option>' + r.companies.map(c => `<option value="${c.id}"></option>`).join('');
+    [...sel.options].slice(1).forEach((o, i) => { o.textContent = r.companies[i].name; });
+    companiesLoaded = true;
+  } catch (err) { sel.innerHTML = '<option value="">Gagal memuat daftar perusahaan</option>'; notify('err', err.message); }
+}
+$('#fReg').addEventListener('submit', async e => {
+  e.preventDefault(); const f = e.target;
+  const b = {
+    company_id: $('#rCo').value, full_name: $('#rName').value.trim(), nik: $('#rNik').value.trim(),
+    email: $('#rMail').value.trim(), phone: $('#rTel').value.trim(),
+    password: $('#rPw').value, password_confirm: $('#rPw2').value,
+    role: $('input[name=rRole]:checked').value,
+  };
+  if (Object.entries(b).some(([k, v]) => k !== 'password_confirm' && !v)) return notify('err', 'Semua kolom wajib diisi.');
+  if (!PW_RE.test(b.password)) return notify('err', PW_MSG);
+  if (b.password !== b.password_confirm) return notify('err', 'Konfirmasi password tidak cocok.');
+  busy(f, true); notify('', '');
+  try { const r = await api('register', b); f.reset(); startTelegram(r.link_token, r.telegram_url); }
+  catch (err) { notify('err', err.message); }
+  busy(f, false);
+});
+
+/* ---------- Aktivasi Telegram & persetujuan ---------- */
+function startTelegram(token, url) {
+  sessionStorage.setItem('ront_reg_token', token); sessionStorage.setItem('ront_reg_url', url);
+  go('telegram');
+  $('#tgLink').href = url;
+  setStage('wait');
+  const tick = async () => {
+    try {
+      const { status } = await api('register_status', { link_token: token });
+      if (status === 'pending_telegram') return setStage('wait');
+      if (status === 'pending_approval') return setStage('approve');
+      clearInterval(pollTimer); sessionStorage.removeItem('ront_reg_token');
+      if (status === 'active') setStage('done', 'Akun disetujui', 'Anda sekarang dapat masuk dengan NIK atau email dan password Anda.');
+      else setStage('done', 'Pendaftaran ditolak', 'Hubungi administrator untuk informasi lebih lanjut.');
+    } catch (err) { clearInterval(pollTimer); sessionStorage.removeItem('ront_reg_token'); go('login'); notify('err', err.message); }
+  };
+  clearInterval(pollTimer); pollTimer = setInterval(tick, 3000);
+}
+function setStage(s, title, text) {
+  $('#tgWait').style.display = s === 'wait' ? '' : 'none';
+  $('#tgApprove').style.display = s === 'approve' ? '' : 'none';
+  $('#tgDone').style.display = s === 'done' ? '' : 'none';
+  $('#stAp').classList.toggle('on', s !== 'wait');
+  if (title) { $('#tgDoneTitle').textContent = title; $('#tgDoneText').textContent = text; }
+}
+
+/* ---------- Reset password ---------- */
+async function sendOtp(form) {
+  if (form) busy(form, true);
+  try {
+    const r = await api('forgot_request', { identifier: ctx.id });
+    go('forgot2'); notify('ok', r.message); cooldown(60);
+  } catch (err) { notify('err', err.message); }
+  if (form) busy(form, false);
+}
+function cooldown(sec) {
+  const b = $('#resend'); clearInterval(resendTimer); b.disabled = true;
+  const upd = () => { b.textContent = sec > 0 ? `Kirim ulang (${sec}d)` : 'Kirim ulang'; b.disabled = sec > 0; if (sec-- <= 0) clearInterval(resendTimer); };
+  upd(); resendTimer = setInterval(upd, 1000);
+}
+$('#fF1').addEventListener('submit', e => {
+  e.preventDefault(); ctx.id = $('#fId').value.trim();
+  if (!ctx.id) return notify('err', 'NIK atau email wajib diisi.');
+  sendOtp(e.target);
+});
+$('#resend').addEventListener('click', () => sendOtp(null));
+$('#fOtp').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6); });
+$('#fF2').addEventListener('submit', async e => {
+  e.preventDefault(); const f = e.target; const otp = $('#fOtp').value;
+  if (otp.length !== 6) return notify('err', 'Masukkan 6 digit kode OTP.');
+  busy(f, true);
+  try { await api('forgot_verify', { identifier: ctx.id, otp }); ctx.otp = otp; go('forgot3'); }
+  catch (err) { notify('err', err.message); }
+  busy(f, false);
+});
+$('#fF3').addEventListener('submit', async e => {
+  e.preventDefault(); const f = e.target;
+  const pw = $('#nPw').value;
+  if (!PW_RE.test(pw)) return notify('err', PW_MSG);
+  if (pw !== $('#nPw2').value) return notify('err', 'Konfirmasi password tidak cocok.');
+  busy(f, true);
+  try {
+    await api('forgot_reset', { identifier: ctx.id, otp: ctx.otp, password: pw });
+    f.reset(); ctx = { id: '', otp: '' }; go('login'); notify('ok', 'Password berhasil diubah. Silakan masuk dengan password baru.');
+  } catch (err) { notify('err', err.message); }
+  busy(f, false);
+});
+
+/* ---------- Init ---------- */
+(function init() {
+  const exp = Number(localStorage.getItem('ront_session_exp') || 0);
+  if (localStorage.getItem('ront_session_token') && exp > Date.now() / 1000 + 30) return location.replace('index.html');
+  const saved = localStorage.getItem('ront_login_id');
+  if (saved) { $('#lId').value = saved; $('#lRem').checked = true; }
+  const t = sessionStorage.getItem('ront_reg_token');
+  if (t) startTelegram(t, sessionStorage.getItem('ront_reg_url') || '#');
+  else go('login');
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>
