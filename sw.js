@@ -14,7 +14,7 @@
    localStorage -- bukan di service worker ini.
    =================================================================== */
 
-const SHELL_CACHE  = 'ront-shell-v15';
+const SHELL_CACHE  = 'ront-shell-v16';
 const RUNTIME_CACHE = 'ront-runtime-v1';
 
 // File yang WAJIB ada di app-shell. Path relatif terhadap lokasi sw.js
