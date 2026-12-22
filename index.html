@@ -45,7 +45,7 @@
     })();
   </script>
 
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&family=Poppins:wght@700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
   <script src="sb-bridge.js"></script>
@@ -543,8 +543,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent-color);outli
 .logo-brand{display:flex;align-items:center;gap:12px}
 .logo-icon-box{width:36px;height:36px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
 .logo-icon-box img{width:100%;height:100%;object-fit:contain;display:block}
-.brand-font{font-family:'Poppins','Plus Jakarta Sans',sans-serif;font-weight:700;letter-spacing:-.02em}
-.logo-text h2{font-family:'Poppins','Plus Jakarta Sans',sans-serif;font-size:19px;font-weight:700;letter-spacing:-.02em;color:var(--text-title);white-space:nowrap}
+.brand-font{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;letter-spacing:-.02em}
+.logo-text h2{font-family:'Plus Jakarta Sans',sans-serif;font-size:19px;font-weight:700;letter-spacing:-.02em;color:var(--text-title);white-space:nowrap}
 .logo-text p{display:none}
 .sidebar-nav-title{margin-bottom:8px;font-size:12px;line-height:20px;text-transform:uppercase;color:#98A2B3}
 .menu-container{display:flex;flex-direction:column;gap:2px}
@@ -823,6 +823,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent-color);outli
   #page-config .chart-wrapper.donut canvas{max-width:76px;max-height:76px}
 }
 @media(max-width:767px){#page-config .chart-row{grid-template-columns:minmax(0,1fr)}}
+/* satu jenis font untuk seluruh aplikasi, termasuk tombol dan input */
+button,input,select,textarea{font-family:inherit}
 </style>
 </head>
 <body data-theme="light">
@@ -3179,6 +3181,16 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent-color);outli
           ctx.restore();
         }
       };
+    }
+
+    // Teks di dalam chart (canvas) tidak mewarisi CSS, jadi diatur terpisah.
+    if (window.Chart) {
+      Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
+      if (document.fonts) {
+        document.fonts.load("700 10px 'Plus Jakarta Sans'").then(function () {
+          Object.values(Chart.instances || {}).forEach(function (c) { c.update(); });
+        });
+      }
     }
 
     function buildTrafficChart(data) {
