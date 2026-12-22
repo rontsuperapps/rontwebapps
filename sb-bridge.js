@@ -312,6 +312,31 @@
     return { success: false, message: 'Gagal memproses order.' };
   }
 
+  /* ---------- Export seluruh data_config ---------- */
+
+  async function getExportData() {
+    var c = await ensureClient();
+    var rows = await fetchAllRows(c);
+    if (!rows.length) return { headers: [], rows: [] };
+
+    var first = ['order_id', 'timestamp_at', 'nama_teknisi', 'username', 'tiket_id', 'no_service', 'no_voip',
+      'sn_ont_lama', 'sn_ont_baru', 'type_ont', 'sto', 'keterangan', 'status', 'nama_helpdesk'];
+    var keys = first.concat(Object.keys(rows[0]).filter(function (k) { return first.indexOf(k) < 0; }));
+    var dates = { timestamp_at: 1, created_at: 1, updated_at: 1 };
+
+    rows.sort(function (a, b) {
+      return String(b.timestamp_at || '').localeCompare(String(a.timestamp_at || '')) || (b.id - a.id);
+    });
+
+    return {
+      headers: keys.map(function (k) { return k === 'timestamp_at' ? 'TIMESTAMP' : k.toUpperCase().replace(/_/g, ' '); }),
+      // Semua nilai dikirim sebagai teks agar nomor panjang tidak berubah di Excel.
+      rows: rows.map(function (r) {
+        return keys.map(function (k) { return dates[k] ? fmtDb(r[k]) : s(r[k]); });
+      })
+    };
+  }
+
   /* ---------- 4) My Profile ---------- */
 
   async function getMyProfile() {
@@ -382,6 +407,7 @@
     ensureClient: ensureClient,
     startRealtime: startRealtime,
     signOut: signOut,
+    getExportData: getExportData,
     getMyProfile: getMyProfile,
     changePassword: changePassword,
     fns: {
