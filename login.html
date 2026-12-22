@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300..800&family=Poppins:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&display=swap" rel="stylesheet">
 <script>
 /* Terapkan tema sebelum render agar tidak berkedip. Default: light. */
 (function(){try{var t=localStorage.getItem('ront_theme');document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');}catch(e){}})();
@@ -19,7 +19,7 @@
 [data-theme="dark"]{--bg:#000F27;--bg2:#00183A;--card:rgba(0,26,65,.82);--solid:#001A41;--text:#e6ebf3;--muted:#93a1b5;--line:#1B3566;--accent:#E8062B;--accent-h:#C40022;--on-accent:#fff;--err:#fca5a5;--errbg:#2b1317;--ok:#86efac;--okbg:#0f2418;--ring:rgba(255,59,87,.35);--link:#FF6B80;--shadow:0 20px 60px rgba(0,0,0,.5);--ont-body:#1B2A45;--ont-side:#0F1B31;--ont-top:#26385A;--old-body:#3B4558;--old-side:#2A3243;--old-top:#4A566C;--floor:rgba(255,43,69,.22);--grid:rgba(255,255,255,.06);--tint-r:rgba(237,2,38,.26);--tint-r2:rgba(237,2,38,.12);--tint-b:rgba(0,80,174,.30)}
 *{box-sizing:border-box}
 html,body{min-height:100%}
-body{margin:0;min-height:100vh;min-height:100dvh;color:var(--text);font:14px/1.45 Outfit,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(900px 560px at 18% 42%,var(--tint-r),transparent 62%),radial-gradient(820px 520px at 92% 100%,var(--tint-b),transparent 60%),radial-gradient(700px 400px at 100% 0%,var(--tint-r2),transparent 60%),var(--bg);background-attachment:fixed;display:grid;grid-template-columns:minmax(0,1fr);align-items:center;justify-items:center;gap:4px;padding:64px 16px 20px;transition:background-color .25s,color .25s;overflow-x:hidden}
+body{margin:0;min-height:100vh;min-height:100dvh;color:var(--text);font:14px/1.45 'Plus Jakarta Sans',system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(900px 560px at 18% 42%,var(--tint-r),transparent 62%),radial-gradient(820px 520px at 92% 100%,var(--tint-b),transparent 60%),radial-gradient(700px 400px at 100% 0%,var(--tint-r2),transparent 60%),var(--bg);background-attachment:fixed;display:grid;grid-template-columns:minmax(0,1fr);align-items:center;justify-items:center;gap:4px;padding:64px 16px 20px;transition:background-color .25s,color .25s;overflow-x:hidden}
 button,input,select{font-family:inherit}
 @media(min-width:960px){body{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);padding:20px 40px;gap:20px}}
 
@@ -40,7 +40,7 @@ button,input,select{font-family:inherit}
 .card.wide{max-width:500px}
 .brand{display:flex;align-items:center;gap:8px;margin-bottom:14px}
 .brand img{width:30px;height:30px;object-fit:contain}
-.brand span{font-family:Poppins,Outfit,sans-serif;font-weight:700;font-size:17px;letter-spacing:-.02em}
+.brand span{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:17px;letter-spacing:-.02em}
 h1{margin:0 0 2px;font-size:19px;line-height:1.25;font-weight:650;letter-spacing:-.01em}
 .sub{margin:0 0 14px;color:var(--muted);font-size:13px;line-height:1.4}
 label{display:block;margin:0 0 4px;font-size:12.5px;font-weight:500}
@@ -138,10 +138,10 @@ input[type=radio]:focus,input[type=checkbox]:focus{box-shadow:none;outline:2px s
 .ont.old .right{background:var(--old-side)!important}
 .ont .stripe{position:absolute;left:0;right:0;top:0;height:8px;border-radius:10px 10px 0 0;background:linear-gradient(90deg,#B9001D,#ED0226 45%,#FF4D63 75%,#0050AE);box-shadow:0 2px 14px rgba(237,2,38,.55)}
 .ont.old .stripe{background:#6B7488}
-.ont .tag{position:absolute;left:14px;top:20px;font:700 11px Poppins,sans-serif;letter-spacing:.14em;color:#001A41;opacity:.8}
+.ont .tag{position:absolute;left:14px;top:20px;font:700 11px 'Plus Jakarta Sans',sans-serif;letter-spacing:.14em;color:#001A41;opacity:.8}
 [data-theme="dark"] .ont .tag{color:#E6EBF3}
 .ont .leds{position:absolute;left:14px;right:14px;bottom:16px;display:flex;justify-content:space-between}
-.led{display:flex;flex-direction:column;align-items:center;gap:5px;font:600 7px Outfit,sans-serif;letter-spacing:.06em;color:var(--muted)}
+.led{display:flex;flex-direction:column;align-items:center;gap:5px;font:600 7px 'Plus Jakarta Sans',sans-serif;letter-spacing:.06em;color:var(--muted)}
 .led i{width:11px;height:11px;border-radius:50%;background:#2BD576;box-shadow:0 0 8px 2px rgba(43,213,118,.7)}
 .old .led i{background:#555D6E;box-shadow:none}
 .old .led.los i{background:#FF2B45;box-shadow:0 0 10px 3px rgba(255,43,69,.8);animation:blink 1s steps(2) infinite}
@@ -168,7 +168,7 @@ input[type=radio]:focus,input[type=checkbox]:focus{box-shadow:none;outline:2px s
 .fiber .glow{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-dasharray:6 34;animation:flow 1.4s linear infinite;filter:drop-shadow(0 0 4px #ED0226)}
 @keyframes flow{to{stroke-dashoffset:-40}}
 .cap{position:absolute;left:50%;bottom:-34px;transform:translateX(-50%);display:none}
-.caption{position:absolute;left:0;right:0;bottom:4px;text-align:center;font:600 12px Outfit,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.caption{position:absolute;left:0;right:0;bottom:4px;text-align:center;font:600 12px 'Plus Jakarta Sans',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .caption b{background:linear-gradient(90deg,#ED0226,#0050AE);-webkit-background-clip:text;background-clip:text;color:transparent}
 [data-theme="dark"] .caption b{background:linear-gradient(90deg,#FF4D63,#5EA8EF);-webkit-background-clip:text;background-clip:text;color:transparent}
 .scene .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
