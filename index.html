@@ -789,6 +789,33 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent-color);outli
   #page-config .search-input,#page-profile .pf-card .form-select{font-size:16px;height:36px}
   #page-config .btn-action{padding:7px 14px}
 }
+
+/* ===== Satu baris: traffic · status · STO · teknisi · antrian ===== */
+#page-config .chart-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+#page-config .chart-box{min-width:0}
+#page-config .chart-box h3 small{font-size:10px;font-weight:500;color:var(--text-muted);margin-left:2px}
+#page-config .chart-wrapper,#page-config .chart-wrapper.donut,#page-config .rank-list{height:124px}
+.rank-list{overflow-y:auto;padding-right:4px}
+.rank-row{display:grid;grid-template-columns:38px minmax(0,1fr) 24px;align-items:center;gap:6px;height:20px;font-size:10.5px;color:var(--text-main)}
+.rank-wide .rank-row{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 24px}
+.rank-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank-track{height:7px;border-radius:4px;background:var(--table-th-bg);overflow:hidden}
+.rank-track span{display:block;height:100%;border-radius:4px;background:var(--tsel-gradient)}
+.rank-row b{text-align:right;color:var(--text-title)}
+.rank-empty{font-size:11px;color:var(--text-muted)}
+.queue-badge{display:flex;align-items:center;justify-content:center;gap:10px;padding:10px;border-radius:10px;background:var(--tsel-gradient);color:#fff;text-align:center}
+.queue-value{font-size:28px;font-weight:800;line-height:1}
+.queue-label{font-size:10.5px;font-weight:600;line-height:1.35}
+#page-config .queue-badge{grid-column:1/-1}
+@media(min-width:1280px){
+  #page-config .chart-row{grid-template-columns:minmax(0,1.5fr) minmax(0,1.15fr) minmax(0,.85fr) minmax(0,1.3fr) 104px}
+  #page-config .queue-badge{grid-column:auto;flex-direction:column;gap:6px}
+  #page-config .chart-box{padding-left:10px;padding-right:10px}
+  #page-config .chart-wrapper.donut{gap:8px}
+  #page-config .chart-wrapper.donut canvas{max-width:92px;max-height:92px}
+  #page-config .donut-legend{font-size:10px}
+}
+@media(max-width:767px){#page-config .chart-row{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body data-theme="light">
@@ -975,6 +1002,18 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent-color);outli
             <canvas id="statusPercentChart"></canvas>
             <div class="donut-legend" id="statusPercentLegend"></div>
           </div>
+        </div>
+        <div class="chart-box">
+          <h3><i class="fa-solid fa-chart-bar"></i> Request per STO <small>7 hari</small></h3>
+          <div class="rank-list" id="stoRank" tabindex="0"></div>
+        </div>
+        <div class="chart-box">
+          <h3><i class="fa-solid fa-chart-bar"></i> Request per Teknisi <small>7 hari</small></h3>
+          <div class="rank-list rank-wide" id="techRank" tabindex="0"></div>
+        </div>
+        <div class="queue-badge">
+          <span class="queue-value" id="queueCount">0</span>
+          <span class="queue-label">Total antrian<br>order aktif</span>
         </div>
       </div>
 
@@ -2504,6 +2543,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent-color);outli
             const t4 = performance.now();
 
             buildStatusPercentChart(stats);
+            buildRankCharts();
 
             const t5 = performance.now();
 
@@ -2555,6 +2595,36 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent-color);outli
 
       lastSavedStats = response.stats;
       buildStatusPercentChart(response.stats);
+      buildRankCharts();
+    }
+
+    // Chart peringkat 7 hari terakhir (termasuk hari ini, zona WIB), semua status.
+    function buildRankCharts() {
+      const fmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' });
+      const today = fmt.format(new Date());
+      const since = fmt.format(new Date(Date.now() - 6 * 86400000));
+      const recent = activeGlobalTickets.filter(function (row) {
+        const day = String(row.timestamp || '').slice(0, 10);
+        return day >= since && day <= today;
+      });
+      renderRank('stoRank', recent, function (row) { return String(row.sto || '').trim().toUpperCase(); });
+      renderRank('techRank', recent, function (row) { return String(row.namaTeknisi || row.username || '').trim().toUpperCase(); });
+    }
+
+    function renderRank(id, rows, keyOf) {
+      const counts = new Map();
+      rows.forEach(function (row) {
+        const key = keyOf(row) || '-';
+        counts.set(key, (counts.get(key) || 0) + 1);
+      });
+      const items = Array.from(counts).sort(function (a, b) { return b[1] - a[1] || a[0].localeCompare(b[0]); });
+      const max = items.length ? items[0][1] : 1;
+      document.getElementById(id).innerHTML = items.length ? items.map(function (item) {
+        const name = escapeHtml(item[0]);
+        return '<div class="rank-row"><span class="rank-name" title="' + name + '">' + name + '</span>' +
+          '<span class="rank-track"><span style="width:' + (item[1] / max * 100) + '%"></span></span>' +
+          '<b>' + item[1] + '</b></div>';
+      }).join('') : '<p class="rank-empty">Belum ada request 7 hari terakhir.</p>';
     }
 
     function applySearchFilter(resetPage) {
@@ -2584,12 +2654,13 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent-color);outli
       if (resetPage) currentPage = 1;
 
       renderTicketRows(filtered, query);
+      document.getElementById('queueCount').innerText = baseData.length;
 
       const countEl = document.getElementById('searchResultCount');
       if (query) {
         countEl.innerText = `Menampilkan ${filtered.length} dari ${baseData.length} order`;
       } else {
-        countEl.innerText = `${baseData.length} order aktif`;
+        countEl.innerText = '';
       }
     }
 
@@ -3116,7 +3187,9 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent-color);outli
           responsive: true, maintainAspectRatio: false,
           plugins: { legend: { display: false } },
           scales: {
-            x: { grid: { display: false }, ticks: { color: labelColor, font: { size: 10 } } },
+            x: { grid: { display: false }, ticks: { color: labelColor, font: { size: 9.5 }, autoSkip: false, maxRotation: 0,
+              // "Rabu, 16 Des 2026" ditampilkan dua baris: Rab / 16 Des
+              callback: function (v) { const l = String(this.getLabelForValue(v)); const m = l.match(/^(.{3}).*, (\d+ \S+) \d{4}$/); return m ? [m[1], m[2]] : l; } } },
             y: { grid: { color: gridColor }, ticks: { color: labelColor, font: { size: 10 }, precision: 0 }, beginAtZero: true, suggestedMax: (function() { const m = Math.max(...data.map(i => i.value || 0)); return Math.ceil(m * 1.2) || 1; })() }
           }
         }
