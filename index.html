@@ -808,7 +808,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent-color);outli
 .queue-label{font-size:10.5px;font-weight:600;line-height:1.35}
 #page-config .queue-badge{grid-column:1/-1}
 @media(min-width:1280px){
-  #page-config .chart-row{grid-template-columns:minmax(0,1.4fr) minmax(0,1.2fr) minmax(0,.8fr) minmax(0,1.1fr) minmax(0,1.1fr) 88px}
+  #page-config .chart-row{grid-template-columns:88px minmax(0,1.4fr) minmax(0,1.2fr) minmax(0,.8fr) minmax(0,1.1fr) minmax(0,1.1fr)}
   #page-config .queue-badge{grid-column:auto;flex-direction:column;gap:6px}
   #page-config .chart-box{padding-left:10px;padding-right:10px}
   #page-config .chart-wrapper.donut{gap:8px}
@@ -999,6 +999,10 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent-color);outli
       </div>
 
       <div class="chart-row">
+        <div class="queue-badge">
+          <span class="queue-value" id="queueCount">0</span>
+          <span class="queue-label">Total antrian<br>order aktif</span>
+        </div>
         <div class="chart-box">
           <h3><i class="fa-solid fa-chart-bar"></i> Weekly Traffic Order</h3>
           <div class="chart-wrapper"><canvas id="trafficChart"></canvas></div>
@@ -1021,10 +1025,6 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent-color);outli
         <div class="chart-box">
           <h3><i class="fa-solid fa-chart-bar"></i> Pickup Helpdesk <small>7 hari</small></h3>
           <div class="rank-list rank-wide" id="helpdeskRank" tabindex="0"></div>
-        </div>
-        <div class="queue-badge">
-          <span class="queue-value" id="queueCount">0</span>
-          <span class="queue-label">Total antrian<br>order aktif</span>
         </div>
       </div>
 
