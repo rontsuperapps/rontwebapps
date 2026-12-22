@@ -1,9 +1,9 @@
 /* ===================================================================
    RONT — SUPABASE BRIDGE (dashboard helpdesk)
-   Menggantikan 4 pemanggilan GAS dengan Supabase, dengan bentuk
+   Menggantikan pemanggilan GAS dengan Supabase, dengan bentuk
    response yang SAMA persis sehingga index.html tidak perlu diubah
    di bagian render:
-     getTicketsData · getInboxChanges · updateTicketStatus · getHelpdeskList
+     getTicketsData · getInboxChanges · updateTicketStatus · My Profile
    Ditambah Realtime (Postgres Changes) sebagai pemicu sinkronisasi.
 
    Sesi: memakai access_token/refresh_token hasil login.html
@@ -187,8 +187,6 @@
   async function getTicketsData() {
     var c = await ensureClient();
     var rows = await fetchAllRows(c);
-    var helpdeskList = await getHelpdeskList().catch(function () { return []; });
-
     var stats = { open: 0, ongoing: 0, pending: 0, solved: 0, total: 0 };
     var daily = {};
     var order = [];
@@ -230,7 +228,6 @@
       data: data,
       stats: stats,
       chartData: order.map(function (k) { return { label: daily[k].label, value: daily[k].count }; }),
-      helpdeskList: helpdeskList,
       // Cursor berbasis jam SERVER (bukan jam browser). Jika tabel kosong, pakai jam browser.
       syncCursor: maxServer || (now - 5000)
     };
@@ -268,7 +265,7 @@
 
   /* ---------- 3) updateTicketStatus ---------- */
 
-  async function updateTicketStatus(rowNum, orderId, chatId, messageId, newStatus, komentar, namaHelpdesk) {
+  async function updateTicketStatus(rowNum, orderId, chatId, messageId, newStatus, komentar) {
     var id = Number(rowNum);
     if (!isFinite(id) || id < 1 || Math.floor(id) !== id) {
       return { success: false, message: 'ID order tidak valid.' };
@@ -278,8 +275,7 @@
     var res = await c.rpc('helpdesk_set_status', {
       p_id: id,
       p_status: String(newStatus || '').trim().toUpperCase(),
-      p_komentar: komentar || '',
-      p_nama_helpdesk: namaHelpdesk ? String(namaHelpdesk) : null
+      p_komentar: komentar || ''
     });
 
     if (res.error) {
@@ -297,7 +293,7 @@
       return {
         success: true,
         message: 'Berhasil diproses.',
-        namaHelpdesk: row.nama_helpdesk || namaHelpdesk || '',
+        namaHelpdesk: row.nama_helpdesk || '',
         orderId: row.order_id || orderId,
         updatedAt: fmtId(row.updated_at),
         duration: row.duration || ''
@@ -316,23 +312,42 @@
     return { success: false, message: 'Gagal memproses order.' };
   }
 
-  /* ---------- 4) getHelpdeskList ---------- */
+  /* ---------- 4) My Profile ---------- */
 
-  async function getHelpdeskList() {
+  async function getMyProfile() {
     var c = await ensureClient();
-    var res = await c.rpc('helpdesk_list');
-
-    // Migrasi 003 belum dijalankan: fallback ke tabel helpdesk_profiles.
-    if (res.error && res.error.code === 'PGRST202') {
-      var old = await c.from('helpdesk_profiles').select('nama').eq('active', true).order('nama', { ascending: true });
-      if (old.error) throw wrapError(old.error);
-      res = { data: old.data, error: null };
-    }
+    var res = await c.rpc('my_profile');
     if (res.error) throw wrapError(res.error);
+    var p = res.data;
+    if (!p) throw new Error('Data profil tidak ditemukan.');
+    return {
+      name: s(p.full_name), nik: s(p.nik), email: s(p.email), phone: s(p.phone),
+      company: s(p.company_name), role: s(p.role), status: s(p.status),
+      telegramLinked: !!p.telegram_linked
+    };
+  }
 
-    return (res.data || [])
-      .map(function (r) { return { nik: '', nama: s(r.nama).trim() }; })
-      .filter(function (r) { return r.nama; });
+  // Password lama diverifikasi lewat klien sementara, supaya sesi utama tidak terganggu.
+  async function changePassword(oldPassword, newPassword) {
+    var c = await ensureClient();
+    var me = await c.auth.getUser();
+    if (me.error || !me.data.user || !me.data.user.email) throw authError();
+
+    var check = root.supabase.createClient(CFG.url, CFG.anonKey, {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'ront-verify' }
+    });
+    var login = await check.auth.signInWithPassword({ email: me.data.user.email, password: oldPassword });
+    if (login.error) {
+      if (login.error.code === 'invalid_credentials' || /invalid login/i.test(login.error.message)) {
+        throw new Error('Password lama salah.');
+      }
+      throw new Error('Gagal memeriksa password lama: ' + login.error.message);
+    }
+    // scope 'local': hanya menutup sesi pemeriksaan, bukan sesi di perangkat lain.
+    await check.auth.signOut({ scope: 'local' });
+
+    var res = await c.auth.updateUser({ password: newPassword });
+    if (res.error) throw new Error('Gagal mengubah password: ' + res.error.message);
   }
 
   /* ---------- Realtime ---------- */
@@ -367,11 +382,12 @@
     ensureClient: ensureClient,
     startRealtime: startRealtime,
     signOut: signOut,
+    getMyProfile: getMyProfile,
+    changePassword: changePassword,
     fns: {
       getTicketsData: getTicketsData,
       getInboxChanges: getInboxChanges,
-      updateTicketStatus: updateTicketStatus,
-      getHelpdeskList: getHelpdeskList
+      updateTicketStatus: updateTicketStatus
     },
     _test: { mapRow: mapRow, fmtDb: fmtDb, fmtId: fmtId }
   };
