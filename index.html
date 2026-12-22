@@ -591,6 +591,22 @@ body.nav-collapsed .sidebar:not(:hover){width:64px}
 body.nav-collapsed .sidebar:not(:hover) :is(.logo-text,.sidebar-nav-title,.menu-title-text,.arrow-icon,.submenu-list){display:none}
 body.nav-collapsed .sidebar:not(:hover) .nav-header-trigger{justify-content:center;padding-inline:8px}
 }
+/* ===== My Profile ===== */
+.pf-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.pf-card{background:var(--card-bg);border:1px solid var(--border-color);border-radius:16px;padding:20px}
+.pf-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.pf-head h3{font-size:15px;font-weight:600;color:var(--text-title)}
+.pf-row{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-top:1px solid var(--border-color)}
+.pf-row dt{color:var(--text-muted)}
+.pf-row dd{margin:0;text-align:right;font-weight:500;color:var(--text-title);overflow-wrap:anywhere}
+.pf-label{display:block;margin-top:12px;font-weight:600;color:var(--text-title)}
+.pf-card .form-select{font-size:13px}
+.pf-card .pw-field-wrap .btn-eye-toggle{top:calc(50% + 3px)}
+.pf-hint{margin-top:8px;font-size:12px;color:var(--text-muted)}
+.pf-message{margin-top:10px;font-size:12px}
+.pf-message:empty{display:none}
+.pf-save{display:block;width:100%;margin-top:14px}
+@media(max-width:900px){.pf-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body data-theme="light">
@@ -742,7 +758,7 @@ body.nav-collapsed .sidebar:not(:hover) .nav-header-trigger{justify-content:cent
               </div>
             </div>
             <div class="popover-divider"></div>
-            <button class="popover-item" onclick="openProfileSettings()"><i class="fa-solid fa-user"></i> Profil Saya</button>
+            <button class="popover-item" onclick="openProfilePage()"><i class="fa-solid fa-user"></i> My Profile</button>
             <button class="popover-item logout" onclick="handleLogout()"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</button>
           </div>
         </div>
@@ -1169,6 +1185,44 @@ body.nav-collapsed .sidebar:not(:hover) .nav-header-trigger{justify-content:cent
       </div>
     </div>
 
+    <div class="page-section" id="page-profile">
+      <div class="pf-grid">
+        <section class="pf-card">
+          <div class="pf-head">
+            <span class="profile-avatar profile-avatar-lg" id="pf-avatar">R</span>
+            <h3>Informasi profil</h3>
+          </div>
+          <dl>
+            <div class="pf-row"><dt>Nama</dt><dd id="pf-name">-</dd></div>
+            <div class="pf-row"><dt>NIK</dt><dd id="pf-nik">-</dd></div>
+            <div class="pf-row"><dt>Email</dt><dd id="pf-email">-</dd></div>
+            <div class="pf-row"><dt>Nomor telepon</dt><dd id="pf-phone">-</dd></div>
+            <div class="pf-row"><dt>Perusahaan</dt><dd id="pf-company">-</dd></div>
+            <div class="pf-row"><dt>Role</dt><dd id="pf-role">-</dd></div>
+            <div class="pf-row"><dt>Status akun</dt><dd id="pf-status">-</dd></div>
+            <div class="pf-row"><dt>Telegram</dt><dd id="pf-telegram">-</dd></div>
+          </dl>
+          <p class="pf-message" id="pf-info-message" role="alert"></p>
+        </section>
+        <form class="pf-card" id="pf-password-form" onsubmit="submitPasswordChange(event)">
+          <div class="pf-head"><h3>Ubah password</h3></div>
+          <label class="pf-label" for="pf-old-password">Password lama</label>
+          <div class="pw-field-wrap">
+            <input type="password" id="pf-old-password" class="form-select" autocomplete="current-password" maxlength="72" required>
+            <button type="button" class="btn-eye-toggle" aria-label="Tampilkan password lama" onclick="togglePasswordVisibility('pf-old-password', this)"><i class="fa-solid fa-eye"></i></button>
+          </div>
+          <label class="pf-label" for="pf-new-password">Password baru</label>
+          <div class="pw-field-wrap">
+            <input type="password" id="pf-new-password" class="form-select" autocomplete="new-password" maxlength="72" required>
+            <button type="button" class="btn-eye-toggle" aria-label="Tampilkan password baru" onclick="togglePasswordVisibility('pf-new-password', this)"><i class="fa-solid fa-eye"></i></button>
+          </div>
+          <p class="pf-hint">Minimal 8 karakter, berisi huruf dan angka.</p>
+          <p class="pf-message" id="pf-pw-message" role="alert"></p>
+          <button type="submit" class="btn-modal btn-m-accent pf-save" id="pf-save-btn">Simpan password</button>
+        </form>
+      </div>
+    </div>
+
     </div>
   </div>
 
@@ -1176,7 +1230,7 @@ body.nav-collapsed .sidebar:not(:hover) .nav-header-trigger{justify-content:cent
     <div class="modal-card">
       <div class="modal-header">
         <h2>📍 Konfirmasi Pickup Order</h2>
-        <p>Silakan pilih Nama Helpdesk yang memproses antrian tiket ini:</p>
+        <p>Order ini akan diproses atas nama akun Anda.</p>
       </div>
       <div class="detail-box">
         <div class="detail-row"><span class="detail-lbl">Order ID:</span><span class="detail-val" id="pk-orderid">-</span></div>
@@ -1189,12 +1243,6 @@ body.nav-collapsed .sidebar:not(:hover) .nav-header-trigger{justify-content:cent
         <div class="detail-row"><span class="detail-lbl">Type ONT:</span><span class="detail-val" id="pk-type-ont">-</span></div>
         <div class="detail-row"><span class="detail-lbl">STO:</span><span class="detail-val" id="pk-sto">-</span></div>
         <div class="detail-row"><span class="detail-lbl">Keterangan:</span><span class="detail-val" id="pk-keterangan">-</span></div>
-      </div>
-      <div style="margin-bottom:15px; text-align:left;">
-        <label style="font-size:11px; font-weight:600; color:var(--text-muted);">PILIH NAMA HELPDESK</label>
-        <select id="pickupHelpdeskSelect" class="form-select">
-          <option value="">-- Pilih Helpdesk --</option>
-        </select>
       </div>
       <div class="modal-footer">
         <button class="btn-modal btn-m-cancel" onclick="closePickupModal()">BATAL</button>
@@ -1280,56 +1328,6 @@ body.nav-collapsed .sidebar:not(:hover) .nav-header-trigger{justify-content:cent
     </div>
   </div>
 
-  <!-- ── MODAL: PROFIL SAYA ──
-       Data diambil dari sheet "Login Web" (kolom Username, Password,
-       Lavel Access, Status) lewat fungsi backend getMyProfile(token).
-       Hanya field password yang bisa diedit — Username, Lavel Access,
-       dan Status ditampilkan read-only sesuai data di sheet. -->
-  <div id="profileInfoModalOverlay" class="modal-overlay modal-overlay-top">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h2><i class="fa-solid fa-user"></i> Profil Saya</h2>
-        <p>Informasi akun login Anda pada sistem Ront Web Apps.</p>
-      </div>
-      <div class="detail-box">
-        <div class="detail-row"><span class="detail-lbl">Username:</span><span class="detail-val" id="prf-username">-</span></div>
-        <div class="detail-row"><span class="detail-lbl">Lavel Access:</span><span class="detail-val" id="prf-access">-</span></div>
-        <div class="detail-row"><span class="detail-lbl">Status:</span><span class="detail-val" id="prf-status">-</span></div>
-      </div>
-
-      <div class="profile-modal-field">
-        <label class="profile-modal-label">PASSWORD SAAT INI</label>
-        <div class="pw-field-wrap">
-          <input type="password" id="prf-password-current" class="form-select" readonly>
-          <button type="button" class="btn-eye-toggle" onclick="togglePasswordVisibility('prf-password-current', this)"><i class="fa-solid fa-eye"></i></button>
-        </div>
-      </div>
-
-      <div class="profile-modal-field">
-        <label class="profile-modal-label">PASSWORD BARU</label>
-        <div class="pw-field-wrap">
-          <input type="password" id="prf-password-new" class="form-select" placeholder="Kosongkan jika tidak ingin ganti password">
-          <button type="button" class="btn-eye-toggle" onclick="togglePasswordVisibility('prf-password-new', this)"><i class="fa-solid fa-eye"></i></button>
-        </div>
-      </div>
-
-      <div class="profile-modal-field">
-        <label class="profile-modal-label">KONFIRMASI PASSWORD BARU</label>
-        <div class="pw-field-wrap">
-          <input type="password" id="prf-password-confirm" class="form-select" placeholder="Ulangi password baru">
-          <button type="button" class="btn-eye-toggle" onclick="togglePasswordVisibility('prf-password-confirm', this)"><i class="fa-solid fa-eye"></i></button>
-        </div>
-      </div>
-
-      <div id="prf-message" style="font-size:11px; margin-top:10px; display:none;"></div>
-
-      <div class="modal-footer">
-        <button class="btn-modal btn-m-cancel" onclick="closeProfileInfoModal()">TUTUP</button>
-        <button class="btn-modal btn-m-accent" id="prf-save-btn" onclick="submitPasswordChange()">SIMPAN PASSWORD</button>
-      </div>
-    </div>
-  </div>
-
   <!-- KONFIRMASI LOGOUT (pengganti window.confirm() native) -->
   <div id="logoutConfirmOverlay" class="modal-overlay modal-overlay-top">
     <div class="modal-card" style="text-align:center; max-width:340px;">
@@ -1380,13 +1378,18 @@ body.nav-collapsed .sidebar:not(:hover) .nav-header-trigger{justify-content:cent
     // PWA — daftar fn yang HASILNYA boleh disimpan sebagai cache lokal
     // untuk fallback offline ("tampilkan data terakhir yang sempat
     // ter-cache saat online"). SENGAJA tidak termasuk fn yang sifatnya
-    // mutasi/aksi (updateTicketStatus, updateMyPassword, logoutSession)
+    // mutasi/aksi (updateTicketStatus, dll.)
     // maupun delta-sync (getInboxChanges) -- data delta tidak berguna
     // ditampilkan sendirian tanpa base data sebelumnya.
+    // Buang cache lama yang pernah menyimpan profil (termasuk password).
+    Object.keys(localStorage).forEach(function (k) {
+      if (/^pwa_offline_cache::(getMyProfile|getLoggedInUserInfo)::/.test(k)) localStorage.removeItem(k);
+    });
+
     const PWA_OFFLINE_CACHEABLE_FN = [
       'getTicketsData', 'getTacticalData', 'getServiceAreaWorkOrderData',
       'getServiceAreaRunRateChartData', 'getWarehouseData',
-      'getHelpdeskList', 'getLoggedInUserInfo', 'getMyProfile',
+      'getHelpdeskList',
       'getNotifications'
     ];
 
@@ -1586,7 +1589,6 @@ body.nav-collapsed .sidebar:not(:hover) .nav-header-trigger{justify-content:cent
     })();
 
     let activeGlobalTickets = [];
-    let globalHelpdeskList  = []; // [{ nik, nama }]
     let selectedRowObj      = null;
     let globalChartInstance = null;
     let globalStatusChartInstance = null;
@@ -1671,14 +1673,6 @@ body.nav-collapsed .sidebar:not(:hover) .nav-header-trigger{justify-content:cent
 
     // ══════════════════════════════════════════════════════════════
     // ── PROFILE MENU (pojok kanan atas) ──
-    // Terhubung ke backend lewat SESSION_TOKEN (lihat komentar di atas
-    // <script>). Fungsi backend terkait (web_app.gs):
-    //   - getLoggedInUserInfo(token) -> { name, role, email }
-    //   - getMyProfile(token)        -> { success, username, password,
-    //                                     accessLevel, status }
-    //   - updateMyPassword(token, newPassword) -> { success, message }
-    //   - logoutSession(token)       -> string (URL halaman login)
-    // ══════════════════════════════════════════════════════════════
     function initProfileMenu() {
       getCurrentUserInfo(setProfileInfo);
 
@@ -1691,26 +1685,14 @@ body.nav-collapsed .sidebar:not(:hover) .nav-header-trigger{justify-content:cent
     }
 
     function getCurrentUserInfo(callback) {
-      try {
-        // Login via Supabase menyimpan profil singkat di localStorage (ront_user).
-        const u = JSON.parse(localStorage.getItem('ront_user') || 'null');
-        const nm = u && (u.name || u.full_name || u.nama || u.email);
-        if (nm) {
-          callback({ name: String(nm), role: String(u.role || '-'), email: String(u.email || '') });
-          return;
-        }
-      } catch (e) { /* lanjut ke GAS */ }
-      try {
-        google.script.run
-          .withSuccessHandler(function(info) {
-            callback(info || { name: 'User', role: '-', email: '' });
-          })
-          .withFailureHandler(function() {
-            callback({ name: 'User', role: '-', email: '' });
-          })
-          .getLoggedInUserInfo(SESSION_TOKEN);
-      } catch (e) {
-        callback({ name: 'User', role: '-', email: '' });
+      let u = null;
+      try { u = JSON.parse(localStorage.getItem('ront_user') || 'null'); } catch (e) { /* abaikan */ }
+      u = u || {};
+      callback({ name: String(u.name || u.full_name || u.nama || u.email || 'User'), role: String(u.role || '-'), email: String(u.email || '') });
+      if (window.RontSB) {
+        window.RontSB.getMyProfile().then(function (p) {
+          callback({ name: p.name || 'User', role: p.role || '-', email: p.email });
+        }).catch(function (err) { console.warn('Gagal memuat profil:', err && err.message); });
       }
     }
 
@@ -1734,109 +1716,64 @@ body.nav-collapsed .sidebar:not(:hover) .nav-header-trigger{justify-content:cent
       document.getElementById('profilePanel').classList.toggle('show');
     }
 
-    function openProfileSettings() {
+    function openProfilePage() {
       document.getElementById('profilePanel').classList.remove('show');
-      document.getElementById('profileInfoModalOverlay').style.display = 'flex';
-      document.getElementById('prf-password-new').value = '';
-      document.getElementById('prf-password-confirm').value = '';
-      hideProfileMessage();
-      loadMyProfile();
+      switchPage('profile');
     }
 
-    function closeProfileInfoModal() {
-      document.getElementById('profileInfoModalOverlay').style.display = 'none';
+    function showProfileMessage(id, msg, isError) {
+      const el = document.getElementById(id);
+      el.textContent = msg || '';
+      el.style.color = isError ? 'var(--danger-color)' : 'var(--success-color)';
     }
 
     function loadMyProfile() {
-      document.getElementById('prf-username').textContent = 'Memuat...';
-      document.getElementById('prf-access').textContent   = '-';
-      document.getElementById('prf-status').textContent   = '-';
-      document.getElementById('prf-password-current').value = '';
-
-      google.script.run
-        .withSuccessHandler(function(res) {
-          if (!res || res.success === false) {
-            document.getElementById('prf-username').textContent = '-';
-            showProfileMessage((res && res.message) || 'Gagal memuat data profil.', true);
-            return;
-          }
-          document.getElementById('prf-username').textContent = res.username    || '-';
-          document.getElementById('prf-access').textContent   = res.accessLevel || '-';
-          document.getElementById('prf-status').textContent   = res.status      || '-';
-          document.getElementById('prf-password-current').value = res.password  || '';
-        })
-        .withFailureHandler(function(err) {
-          document.getElementById('prf-username').textContent = '-';
-          showProfileMessage('Terjadi kesalahan: ' + (err && err.message ? err.message : err), true);
-        })
-        .getMyProfile(SESSION_TOKEN);
+      showProfileMessage('pf-info-message', '');
+      const btn = document.querySelector('.btn-refresh');
+      window.RontSB.getMyProfile().then(function (p) {
+        ['name', 'nik', 'email', 'phone', 'company', 'role', 'status'].forEach(function (k) {
+          document.getElementById('pf-' + k).textContent = p[k] || '-';
+        });
+        document.getElementById('pf-telegram').textContent = p.telegramLinked ? 'Terhubung' : 'Belum terhubung';
+        document.getElementById('pf-avatar').textContent = (p.name || 'U').charAt(0).toUpperCase();
+        setProfileInfo(p);
+      }).catch(function (err) {
+        showProfileMessage('pf-info-message', 'Gagal memuat profil: ' + err.message, true);
+      }).finally(function () {
+        btn.innerHTML = '<i class="fa-solid fa-rotate"></i> Refresh Data';
+      });
     }
 
     function togglePasswordVisibility(inputId, btn) {
       const input = document.getElementById(inputId);
-      const icon = btn.querySelector('i');
-      if (input.type === 'password') {
-        input.type = 'text';
-        icon.className = 'fa-solid fa-eye-slash';
-      } else {
-        input.type = 'password';
-        icon.className = 'fa-solid fa-eye';
-      }
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.querySelector('i').className = show ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
     }
 
-    function showProfileMessage(msg, isError) {
-      const el = document.getElementById('prf-message');
-      el.textContent = msg;
-      el.style.display = 'block';
-      el.style.color = isError ? 'var(--danger-color)' : 'var(--success-color)';
-    }
+    function submitPasswordChange(event) {
+      event.preventDefault();
+      const oldPass = document.getElementById('pf-old-password').value;
+      const newPass = document.getElementById('pf-new-password').value;
+      const fail = function (msg) { showProfileMessage('pf-pw-message', msg, true); };
 
-    function hideProfileMessage() {
-      const el = document.getElementById('prf-message');
-      el.style.display = 'none';
-      el.textContent = '';
-    }
+      if (!oldPass || !newPass) return fail('Isi password lama dan password baru.');
+      if (!/^(?=.*[A-Za-z])(?=.*\d).{8,72}$/.test(newPass)) return fail('Password baru minimal 8 karakter, berisi huruf dan angka.');
+      if (oldPass === newPass) return fail('Password baru harus berbeda dari password lama.');
 
-    function submitPasswordChange() {
-      const newPass     = document.getElementById('prf-password-new').value.trim();
-      const confirmPass = document.getElementById('prf-password-confirm').value.trim();
-
-      if (!newPass && !confirmPass) {
-        showProfileMessage('Isi password baru untuk mengganti password Anda.', true);
-        return;
-      }
-      if (newPass !== confirmPass) {
-        showProfileMessage('Konfirmasi password baru tidak cocok.', true);
-        return;
-      }
-      if (newPass.length < 4) {
-        showProfileMessage('Password baru minimal 4 karakter.', true);
-        return;
-      }
-
-      const btn = document.getElementById('prf-save-btn');
+      const btn = document.getElementById('pf-save-btn');
       btn.disabled = true;
-      btn.textContent = 'MENYIMPAN...';
-
-      google.script.run
-        .withSuccessHandler(function(res) {
-          btn.disabled = false;
-          btn.textContent = 'SIMPAN PASSWORD';
-          if (res && res.success) {
-            showProfileMessage(res.message || 'Password berhasil diperbarui.', false);
-            document.getElementById('prf-password-new').value = '';
-            document.getElementById('prf-password-confirm').value = '';
-            document.getElementById('prf-password-current').value = newPass;
-          } else {
-            showProfileMessage((res && res.message) || 'Gagal memperbarui password.', true);
-          }
-        })
-        .withFailureHandler(function(err) {
-          btn.disabled = false;
-          btn.textContent = 'SIMPAN PASSWORD';
-          showProfileMessage('Terjadi kesalahan: ' + (err && err.message ? err.message : err), true);
-        })
-        .updateMyPassword(SESSION_TOKEN, newPass);
+      btn.textContent = 'Menyimpan...';
+      showProfileMessage('pf-pw-message', '');
+      window.RontSB.changePassword(oldPass, newPass).then(function () {
+        document.getElementById('pf-password-form').reset();
+        showProfileMessage('pf-pw-message', 'Password berhasil diubah.');
+      }).catch(function (err) {
+        fail(err.message);
+      }).finally(function () {
+        btn.disabled = false;
+        btn.textContent = 'Simpan password';
+      });
     }
 
     function handleLogout() {
@@ -1852,22 +1789,12 @@ body.nav-collapsed .sidebar:not(:hover) .nav-header-trigger{justify-content:cent
       const btn = document.getElementById('logoutConfirmBtn');
       btn.disabled = true;
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memproses...';
-
-      // Hapus token lokal dulu (biar UI langsung terkunci), baru minta
-      // server hapus sesi. Redirect ke login.html TETAP dilakukan
-      // walau panggilan ke server gagal/timeout -- yang penting token
-      // lokal sudah hilang, user tidak akan dianggap login lagi.
-      try { localStorage.removeItem('ront_session_token'); } catch (e) {}
-      try { if (window.RontSB) window.RontSB.signOut(); } catch (e) {}
-
-      google.script.run
-        .withSuccessHandler(function() {
-          window.location.replace('login.html');
-        })
-        .withFailureHandler(function() {
-          window.location.replace('login.html');
-        })
-        .logoutSession(SESSION_TOKEN);
+      const done = function () {
+        try { localStorage.removeItem('ront_session_token'); } catch (e) {}
+        window.location.replace('login.html');
+      };
+      if (window.RontSB) window.RontSB.signOut().then(done, done);
+      else done();
     }
 
     // ══════════════════════════════════════════════════════════════
@@ -2115,6 +2042,7 @@ body.nav-collapsed .sidebar:not(:hover) .nav-header-trigger{justify-content:cent
     }
 
     function switchPage(pageName) {
+      if (pageName !== 'profile') document.getElementById('pf-password-form').reset();
       currentActivePage = pageName;
 
       document.querySelectorAll('.page-section').forEach(function(sec) {
@@ -2133,6 +2061,13 @@ body.nav-collapsed .sidebar:not(:hover) .nav-header-trigger{justify-content:cent
         document.getElementById('pageTitle').innerText    = 'Dashboard Service Area - Work Order';
         document.getElementById('pageSubtitle').innerText = 'Pivot & detail order per Service Area';
         if (!workOrderLoadedOnce) fetchWorkOrderDataFromServer();
+      } else if (pageName === 'profile') {
+        document.getElementById('page-profile').classList.add('active-page');
+        syncSidebarActiveState(null);
+        document.getElementById('pageTitle').innerText    = 'My Profile';
+        document.getElementById('pageSubtitle').innerText = 'Informasi akun dan password Anda';
+        showProfileMessage('pf-pw-message', '');
+        loadMyProfile();
       } else if (pageName === 'warehouse') {
         document.getElementById('page-warehouse').classList.add('active-page');
         syncSidebarActiveState('nav-warehouse');
@@ -2150,6 +2085,10 @@ body.nav-collapsed .sidebar:not(:hover) .nav-header-trigger{justify-content:cent
     }
 
     function forceRefreshData() {
+      if (currentActivePage === 'profile') {
+        loadMyProfile();
+        return;
+      }
       if (currentActivePage === 'tactical') {
         forceRefreshTacticalData();
         return;
@@ -2219,10 +2158,6 @@ body.nav-collapsed .sidebar:not(:hover) .nav-header-trigger{justify-content:cent
           ? response.data
           : [];
 
-      globalHelpdeskList =
-        Array.isArray(response.helpdeskList)
-          ? response.helpdeskList
-          : [];
 
       inboxSyncCursor =
         Number.isFinite(Number(response.syncCursor))
@@ -2231,7 +2166,6 @@ body.nav-collapsed .sidebar:not(:hover) .nav-header-trigger{justify-content:cent
 
       lastFullRefreshAt = Date.now();
 
-      renderHelpdeskDropdown();
       renderDashboardUI(response);
     })
     .withFailureHandler(function(err) {
@@ -2406,22 +2340,6 @@ body.nav-collapsed .sidebar:not(:hover) .nav-header-trigger{justify-content:cent
         .getInboxChanges(cursorAtRequest);
     }
 
-
-    function renderHelpdeskDropdown() {
-      const sel = document.getElementById('pickupHelpdeskSelect');
-      if (!sel) return;
-      sel.innerHTML = `<option value="">-- Pilih Helpdesk --</option>`;
-      globalHelpdeskList.forEach(function(item) {
-        const nama = typeof item === 'object' ? String(item.nama || '').trim() : String(item || '').trim();
-        const nik  = typeof item === 'object' ? String(item.nik || '').trim() : '';
-        if (!nama) return;
-
-        // Value tetap Nama Helpdesk agar kompatibel dengan updateTicketStatus()
-        // yang sudah ada. NIK tersedia sebagai data-option untuk kebutuhan berikutnya.
-        const label = nik ? `${nama} (${nik})` : nama;
-        sel.innerHTML += `<option value="${escapeHtml(nama)}" data-nik="${escapeHtml(nik)}">${escapeHtml(label)}</option>`;
-      });
-    }
 
     function renderDashboardUI(response) {
       document.getElementById('box-open').innerText    = response.stats.open    || 0;
@@ -2856,19 +2774,12 @@ body.nav-collapsed .sidebar:not(:hover) .nav-header-trigger{justify-content:cent
       document.getElementById('pk-type-ont').innerText = obj.typeOnt||'-';
       document.getElementById('pk-sto').innerText = obj.sto||'-';
       document.getElementById('pk-keterangan').innerText = obj.keterangan||'-';
-      document.getElementById('pickupHelpdeskSelect').value = "";
       document.getElementById('pickupModalOverlay').style.display = "flex";
     }
     function closePickupModal() { document.getElementById('pickupModalOverlay').style.display = "none"; selectedRowObj = null; }
 
     function submitPickupExecution() {
       if (!selectedRowObj) return;
-      const hd = document.getElementById('pickupHelpdeskSelect').value;
-      if (!hd) {
-        showInfoModal('warning', 'Helpdesk Belum Dipilih', 'Wajib memilih Nama Helpdesk terlebih dahulu!');
-        return;
-      }
-
       const btnConfirm = document.querySelector('#pickupModalOverlay .btn-m-accent');
       btnConfirm.disabled = true;
       btnConfirm.innerText = "Memproses...";
@@ -2883,7 +2794,7 @@ body.nav-collapsed .sidebar:not(:hover) .nav-header-trigger{justify-content:cent
           selectedRowObj = null;
 
           if (result && result.success) {
-            showPickupSuccessModal(result.orderId || targetRow.orderId, result.namaHelpdesk || hd);
+            showPickupSuccessModal(result.orderId || targetRow.orderId, result.namaHelpdesk || '-');
           } else if (result && result.locked) {
             showInfoModal('warning', 'Order Sudah Di-pickup', result.message || 'Order ini sudah lebih dulu di-pickup helpdesk lain.');
           } else {
@@ -2897,7 +2808,7 @@ body.nav-collapsed .sidebar:not(:hover) .nav-header-trigger{justify-content:cent
           showInfoModal('error', 'Koneksi Gagal', 'Gagal terhubung ke server: ' + err.message);
           fetchDataFromServer();
         })
-        .updateTicketStatus(targetRow.rowNum, targetRow.orderId, targetRow.chatId, targetRow.messageId, "ON GOING", "", hd);
+        .updateTicketStatus(targetRow.rowNum, targetRow.orderId, targetRow.chatId, targetRow.messageId, "ON GOING", "");
     }
 
     function showPickupSuccessModal(orderId, hd) {
