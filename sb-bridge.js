@@ -320,8 +320,16 @@
 
   async function getHelpdeskList() {
     var c = await ensureClient();
-    var res = await c.from('helpdesk_profiles').select('nama').eq('active', true).order('nama', { ascending: true });
+    var res = await c.rpc('helpdesk_list');
+
+    // Migrasi 003 belum dijalankan: fallback ke tabel helpdesk_profiles.
+    if (res.error && res.error.code === 'PGRST202') {
+      var old = await c.from('helpdesk_profiles').select('nama').eq('active', true).order('nama', { ascending: true });
+      if (old.error) throw wrapError(old.error);
+      res = { data: old.data, error: null };
+    }
     if (res.error) throw wrapError(res.error);
+
     return (res.data || [])
       .map(function (r) { return { nik: '', nama: s(r.nama).trim() }; })
       .filter(function (r) { return r.nama; });
