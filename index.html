@@ -384,20 +384,20 @@ th{ background: var(--table-th-bg); padding: 10px; font-weight: 600; color: var(
 td{ padding: 9px 10px; border-bottom: 1px solid var(--border-color); vertical-align: middle; color: var(--text-main); font-size: 11px; line-height: 1.35; }
 tbody tr:hover td{ background: var(--table-th-bg); }
 #page-config .table-container{ overflow-x: auto; }
-#page-config table{ min-width: 1600px; table-layout: fixed; }
-#page-config th:nth-child(1),#page-config td:nth-child(1){ width: 145px; }
-#page-config th:nth-child(2),#page-config td:nth-child(2){ width: 175px; }
-#page-config th:nth-child(3),#page-config td:nth-child(3){ width: 105px; }
-#page-config th:nth-child(4),#page-config td:nth-child(4){ width: 115px; }
-#page-config th:nth-child(5),#page-config td:nth-child(5){ width: 105px; }
-#page-config th:nth-child(6),#page-config td:nth-child(6){ width: 120px; }
-#page-config th:nth-child(7),#page-config td:nth-child(7){ width: 120px; }
-#page-config th:nth-child(8),#page-config td:nth-child(8){ width: 95px; }
-#page-config th:nth-child(9),#page-config td:nth-child(9){ width: 75px; }
-#page-config th:nth-child(10),#page-config td:nth-child(10){ width: 205px; }
-#page-config th:nth-child(11),#page-config td:nth-child(11){ width: 105px; }
-#page-config th:nth-child(12),#page-config td:nth-child(12){ width: 130px; }
-#page-config th:nth-child(13),#page-config td:nth-child(13){ width: 105px; }
+#page-config table{ min-width: 1334px; table-layout: fixed; }
+#page-config th:nth-child(1),#page-config td:nth-child(1){ width: 122px; }
+#page-config th:nth-child(2),#page-config td:nth-child(2){ width: 144px; }
+#page-config th:nth-child(3),#page-config td:nth-child(3){ width: 84px; }
+#page-config th:nth-child(4),#page-config td:nth-child(4){ width: 96px; }
+#page-config th:nth-child(5),#page-config td:nth-child(5){ width: 90px; }
+#page-config th:nth-child(6),#page-config td:nth-child(6){ width: 116px; }
+#page-config th:nth-child(7),#page-config td:nth-child(7){ width: 128px; }
+#page-config th:nth-child(8),#page-config td:nth-child(8){ width: 92px; }
+#page-config th:nth-child(9),#page-config td:nth-child(9){ width: 50px; }
+#page-config th:nth-child(10),#page-config td:nth-child(10){ width: 158px; }
+#page-config th:nth-child(11),#page-config td:nth-child(11){ width: 84px; }
+#page-config th:nth-child(12),#page-config td:nth-child(12){ width: 96px; }
+#page-config th:nth-child(13),#page-config td:nth-child(13){ width: 74px; }
 .inbox-order-cell,.inbox-tech-cell{ white-space: normal; display: table-cell; }
 .inbox-order-cell .order-link,.inbox-tech-cell .cell-primary{ display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .inbox-order-cell .time-sub,.inbox-tech-cell .time-sub{ display: block; margin-top: 2px; }
@@ -421,7 +421,7 @@ tbody tr:hover td{ background: var(--table-th-bg); }
 #page-config th:first-child,#page-config td:first-child{ position: static; }
 #page-config th:last-child,#page-config td:last-child{ position: sticky; right: 0; z-index: 4; background: var(--card-bg); }
 #page-config thead th:last-child{ z-index: 5; background: var(--table-th-bg); }
-#page-config table{ min-width: 1600px; }
+#page-config table{ min-width: 1334px; }
 #page-config th,#page-config td{ padding: 7px 9px; }
 }
 .order-id-block{ display: flex; flex-direction: column; gap: 2px; }
@@ -704,6 +704,91 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent-color);outli
 #page-config .btn-update:hover{background:var(--tsel-deep)}
 
 [data-theme="dark"]{--bg-main:#000F27;--text-title:#F9FAFB;--accent-color:#FF3B57;--accent-color-hover:#FF6B80}
+
+/* ===================== Tampilan compact =====================
+   Skala font: judul 16 · judul kartu 12.5 · isi 11.5 · pendukung 10 */
+/* navbar */
+.top-bar{min-height:52px;padding:6px 12px}
+.btn-refresh{height:32px;padding:0 12px;font-size:11.5px;border-radius:9px}
+.btn-theme-switcher,.btn-burger,.top-bar .btn-icon-action{width:32px;height:32px}
+.btn-profile-trigger>.profile-avatar{width:30px;height:30px;font-size:12px}
+.btn-profile-trigger{padding:2px 6px;gap:8px}
+.btn-profile-trigger .profile-name{font-size:11.5px;line-height:1.3}
+.btn-profile-trigger .profile-role{font-size:10px;line-height:1.3}
+.upd-text{font-size:11px}
+@media(min-width:1280px){
+  .top-bar{padding:8px 16px}
+  .sidebar .logo-area{padding:0 16px 0 0;margin:0 10px 0 0;min-height:0}
+  .sidebar .logo-icon-box,.sidebar .logo-icon-box img{width:28px;height:28px}
+  .sidebar .logo-text h2{font-size:14.5px}
+  .sidebar .nav-header-trigger,.sidebar .open>.nav-header-trigger{padding:6px 12px;font-size:12px;border-radius:9px;min-height:0;margin:0}
+  .sidebar .menu-item-group>.submenu-list{min-width:196px;padding:6px;border-radius:10px}
+  .sidebar .sub-nav-item,.sidebar .sub-sub-nav-item,.sidebar .sub-nav-trigger{font-size:11.5px;padding:7px 10px;min-height:0}
+}
+@media(max-width:640px){.top-bar{padding:6px 8px}.btn-refresh{width:32px;font-size:0}.btn-refresh i{font-size:14px}.upd-text{font-size:9.5px}}
+
+/* isi halaman */
+.content-scroll{padding:10px 12px}
+@media(min-width:768px){.content-scroll{padding:12px 16px}}
+.top-bar-titles{margin-bottom:8px}
+.top-bar-titles h1{font-size:16px;line-height:1.3}
+.top-bar-titles p{font-size:11px}
+
+/* kartu statistik */
+#page-config .inbox-dashboard{gap:8px;margin-bottom:8px}
+#page-config .inbox-card{min-height:56px;padding:8px 12px;border-radius:10px;grid-template-columns:34px 1fr;column-gap:10px}
+#page-config .inbox-card::before{width:34px;height:34px;background-size:18px 18px}
+#page-config .inbox-card.solved::before{background-size:21px 21px}
+#page-config .inbox-card h3{font-size:10px;margin:0;line-height:1.3}
+#page-config .inbox-card .value{font-size:19px;line-height:1.2;margin:0}
+
+/* chart */
+#page-config .chart-row{gap:8px;margin-bottom:8px}
+#page-config .chart-box{padding:9px 12px;border-radius:10px;margin-bottom:0}
+#page-config .chart-box h3{font-size:12.5px;margin-bottom:4px}
+#page-config .chart-wrapper,#page-config .chart-wrapper.donut{height:112px}
+#page-config .chart-wrapper.donut canvas{max-width:108px;max-height:108px}
+#page-config .chart-wrapper.donut{gap:20px}
+#page-config .donut-legend{font-size:11px;gap:3px}
+@media(max-width:900px){#page-config .chart-box{margin-bottom:0}}
+
+/* tabel */
+#page-config .table-container{border-radius:10px}
+#page-config .table-search-bar{padding:6px 10px;gap:8px}
+#page-config .search-input{height:30px;font-size:11.5px}
+#page-config .btn-chip{height:28px;padding:0 10px;font-size:11px}
+#page-config th{padding:7px 8px;font-size:10px;line-height:1.3}
+#page-config td{padding:5px 8px;font-size:11.5px;line-height:1.35;overflow-wrap:anywhere}
+#page-config td .cell-sub,#page-config td small{font-size:10px}
+#page-config .badge{padding:2px 8px;font-size:9.5px}
+#page-config .btn-action{padding:4px 12px;font-size:10.5px}
+#page-config .table-pagination,#page-config .pagination-bar{padding:6px 10px;font-size:10.5px}
+
+/* My Profile */
+#page-profile .pf-grid{gap:10px;max-width:960px}
+#page-profile .pf-card{padding:12px 14px;border-radius:10px}
+#page-profile .pf-head{margin-bottom:6px;gap:8px}
+#page-profile .pf-head h3{font-size:12.5px}
+#page-profile .profile-avatar-lg{width:32px;height:32px;font-size:13px}
+#page-profile .pf-row{padding:6px 0;font-size:11.5px}
+#page-profile .pf-label{margin-top:8px;font-size:11px}
+#page-profile .pf-card .form-select{height:32px;font-size:12px;margin-top:4px}
+#page-profile .pf-hint,#page-profile .pf-message{font-size:10.5px;margin-top:6px}
+#page-profile .pf-save{margin-top:10px;padding:7px;font-size:11.5px}
+
+#page-config .clamp-2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#page-config .inbox-tech-cell .cell-primary{white-space:normal;line-height:1.3}
+#page-config .time-sub{font-size:10px;line-height:1.35}
+
+#page-config .time-sub{white-space:nowrap}
+#page-config th,#page-config td{padding-left:6px;padding-right:6px}
+
+/* ponsel: target sentuh tetap nyaman, input 16px agar iOS tidak auto-zoom */
+@media(max-width:767px){
+  #page-config .inbox-dashboard{gap:6px}
+  #page-config .search-input,#page-profile .pf-card .form-select{font-size:16px;height:36px}
+  #page-config .btn-action{padding:7px 14px}
+}
 </style>
 </head>
 <body data-theme="light">
@@ -2786,8 +2871,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent-color);outli
 
 
         <!-- KETERANGAN -->
-        <td class="wrap-cell keterangan-cell">
-          ${escapeHtml(row.keterangan) || '-'}
+        <td class="wrap-cell keterangan-cell" title="${escapeHtml(row.keterangan)}">
+          <div class="clamp-2">${escapeHtml(row.keterangan) || '-'}</div>
         </td>
 
 
