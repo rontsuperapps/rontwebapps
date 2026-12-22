@@ -808,12 +808,19 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent-color);outli
 .queue-label{font-size:10.5px;font-weight:600;line-height:1.35}
 #page-config .queue-badge{grid-column:1/-1}
 @media(min-width:1280px){
-  #page-config .chart-row{grid-template-columns:minmax(0,1.5fr) minmax(0,1.15fr) minmax(0,.85fr) minmax(0,1.3fr) 104px}
+  #page-config .chart-row{grid-template-columns:minmax(0,1.4fr) minmax(0,1.2fr) minmax(0,.8fr) minmax(0,1.1fr) minmax(0,1.1fr) 88px}
   #page-config .queue-badge{grid-column:auto;flex-direction:column;gap:6px}
   #page-config .chart-box{padding-left:10px;padding-right:10px}
   #page-config .chart-wrapper.donut{gap:8px}
   #page-config .chart-wrapper.donut canvas{max-width:92px;max-height:92px}
   #page-config .donut-legend{font-size:10px}
+}
+@media(min-width:1280px) and (max-width:1499px){
+  #page-config .chart-row .chart-box{padding-left:8px;padding-right:8px}
+  #page-config .chart-box h3{font-size:11.5px;white-space:nowrap}
+  #page-config .chart-box h3 small{display:none}
+  .rank-wide .rank-row{grid-template-columns:minmax(0,2.2fr) minmax(0,1fr) 18px;font-size:10px;gap:5px}
+  #page-config .chart-wrapper.donut canvas{max-width:76px;max-height:76px}
 }
 @media(max-width:767px){#page-config .chart-row{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -1010,6 +1017,10 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent-color);outli
         <div class="chart-box">
           <h3><i class="fa-solid fa-chart-bar"></i> Request per Teknisi <small>7 hari</small></h3>
           <div class="rank-list rank-wide" id="techRank" tabindex="0"></div>
+        </div>
+        <div class="chart-box">
+          <h3><i class="fa-solid fa-chart-bar"></i> Pickup Helpdesk <small>7 hari</small></h3>
+          <div class="rank-list rank-wide" id="helpdeskRank" tabindex="0"></div>
         </div>
         <div class="queue-badge">
           <span class="queue-value" id="queueCount">0</span>
@@ -2609,9 +2620,12 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent-color);outli
       });
       renderRank('stoRank', recent, function (row) { return String(row.sto || '').trim().toUpperCase(); });
       renderRank('techRank', recent, function (row) { return String(row.namaTeknisi || row.username || '').trim().toUpperCase(); });
+      // Hanya order yang sudah punya nama helpdesk (sudah di-pickup).
+      const picked = recent.filter(function (row) { return String(row.namaHelpdesk || '').trim(); });
+      renderRank('helpdeskRank', picked, function (row) { return String(row.namaHelpdesk).trim().toUpperCase(); }, 'Belum ada pickup 7 hari terakhir.');
     }
 
-    function renderRank(id, rows, keyOf) {
+    function renderRank(id, rows, keyOf, emptyText) {
       const counts = new Map();
       rows.forEach(function (row) {
         const key = keyOf(row) || '-';
@@ -2624,7 +2638,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent-color);outli
         return '<div class="rank-row"><span class="rank-name" title="' + name + '">' + name + '</span>' +
           '<span class="rank-track"><span style="width:' + (item[1] / max * 100) + '%"></span></span>' +
           '<b>' + item[1] + '</b></div>';
-      }).join('') : '<p class="rank-empty">Belum ada request 7 hari terakhir.</p>';
+      }).join('') : '<p class="rank-empty">' + (emptyText || 'Belum ada request 7 hari terakhir.') + '</p>';
     }
 
     function applySearchFilter(resetPage) {
