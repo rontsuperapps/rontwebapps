@@ -826,6 +826,17 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent-color);outli
 @media(max-width:767px){#page-config .chart-row{grid-template-columns:minmax(0,1fr)}}
 /* satu jenis font untuk seluruh aplikasi, termasuk tombol dan input */
 button,input,select,textarea{font-family:inherit}
+
+/* ===== Efek 3D ===== */
+.rank-track{overflow:visible;height:8px;margin-right:4px;border-radius:0;box-shadow:inset 0 1px 2px rgba(20,33,61,.12)}
+.rank-track span{position:relative;border-radius:0;background:var(--tsel-gradient)}
+.rank-track span::before{content:'';position:absolute;left:1.5px;right:-1.5px;bottom:100%;height:3px;background:var(--tsel-gradient);filter:brightness(1.35);transform:skewX(-45deg)}
+.rank-track span::after{content:'';position:absolute;left:100%;top:-1.5px;width:3px;height:100%;background:#B85F00;transform:skewY(-45deg)}
+.rank-row:first-child{margin-top:2px}
+/* donut dimiringkan agar tampak seperti cakram 3D */
+#page-config .chart-wrapper.donut canvas{max-width:124px;max-height:124px;transform:scaleY(.78);filter:drop-shadow(0 8px 6px rgba(20,33,61,.22))}
+@media(min-width:1280px){#page-config .chart-wrapper.donut canvas{max-width:108px;max-height:108px}}
+@media(min-width:1280px) and (max-width:1499px){#page-config .chart-wrapper.donut canvas{max-width:94px;max-height:94px}}
 </style>
 </head>
 <body data-theme="light">
@@ -3160,7 +3171,7 @@ button,input,select,textarea{font-family:inherit}
         .updateTicketStatus(targetRow.rowNum, targetRow.orderId, targetRow.chatId, targetRow.messageId, status, comment, targetRow.namaHelpdesk);
     }
 
-    function makeBarValueLabelPlugin(datasetIndex) {
+    function makeBarValueLabelPlugin(datasetIndex, lift) {
       return {
         id: 'barValueLabel_' + datasetIndex,
         afterDatasetsDraw: function(chart) {
@@ -3177,7 +3188,7 @@ button,input,select,textarea{font-family:inherit}
             const value = chart.data.datasets[datasetIndex].data[index];
             if (value === null || value === undefined) return;
             const pos = bar.tooltipPosition();
-            ctx.fillText(value.toLocaleString('id-ID'), pos.x, pos.y - 4);
+            ctx.fillText(value.toLocaleString('id-ID'), pos.x, pos.y - 4 - (lift || 0));
           });
           ctx.restore();
         }
@@ -3194,6 +3205,83 @@ button,input,select,textarea{font-family:inherit}
       }
     }
 
+    // ── Efek 3D (hanya tampilan, data tidak diubah) ──
+    const BAR_DEPTH = 5;
+    const bar3dPlugin = {
+      id: 'bar3d',
+      afterDatasetsDraw: function (chart) {
+        const ctx = chart.ctx;
+        chart.getDatasetMeta(0).data.forEach(function (bar) {
+          const b = bar.getProps(['x', 'y', 'base', 'width']);
+          if (b.base - b.y < 1) return;
+          const left = b.x - b.width / 2, right = b.x + b.width / 2;
+          const face = function (color, pts) {
+            ctx.beginPath();
+            pts.forEach(function (p, i) { ctx[i ? 'lineTo' : 'moveTo'](p[0], p[1]); });
+            ctx.closePath(); ctx.fillStyle = color; ctx.fill();
+          };
+          ctx.save();
+          face('#FFC266', [[left, b.y], [left + BAR_DEPTH, b.y - BAR_DEPTH], [right + BAR_DEPTH, b.y - BAR_DEPTH], [right, b.y]]);
+          face('#A30016', [[right, b.y], [right + BAR_DEPTH, b.y - BAR_DEPTH], [right + BAR_DEPTH, b.base - BAR_DEPTH], [right, b.base]]);
+          ctx.restore();
+        });
+      }
+    };
+
+    // Gradasi yang sama dengan batang Request per STO.
+    function barGradient(context) {
+      const area = context.chart.chartArea;
+      if (!area) return '#EC1C24';
+      const g = context.chart.ctx.createLinearGradient(0, area.bottom, 0, area.top);
+      g.addColorStop(0, '#D5001C'); g.addColorStop(0.4, '#EC1C24');
+      g.addColorStop(0.7, '#FF3D24'); g.addColorStop(1, '#FF9900');
+      return g;
+    }
+
+    function shadeColor(hex, factor) {
+      const n = parseInt(hex.slice(1), 16);
+      return 'rgb(' + [n >> 16, (n >> 8) & 255, n & 255].map(function (v) { return Math.round(v * factor); }).join(',') + ')';
+    }
+
+    const DONUT_DEPTH = 11;
+    const donut3dPlugin = {
+      id: 'donut3d',
+      beforeDatasetsDraw: function (chart) {
+        const ctx = chart.ctx;
+        const colors = chart.data.datasets[0].backgroundColor;
+        const arcs = chart.getDatasetMeta(0).data;
+        ctx.save();
+        for (let d = DONUT_DEPTH; d > 0; d--) {
+          arcs.forEach(function (arc, i) {
+            const a = arc.getProps(['x', 'y', 'startAngle', 'endAngle', 'innerRadius', 'outerRadius']);
+            if (a.endAngle - a.startAngle <= 0) return;
+            ctx.beginPath();
+            ctx.arc(a.x, a.y + d, a.outerRadius, a.startAngle, a.endAngle);
+            ctx.arc(a.x, a.y + d, a.innerRadius, a.endAngle, a.startAngle, true);
+            ctx.closePath();
+            ctx.fillStyle = shadeColor(colors[i], d === DONUT_DEPTH ? 0.5 : 0.68);
+            ctx.fill();
+          });
+        }
+        ctx.restore();
+      },
+      afterDatasetsDraw: function (chart) {
+        const arc = chart.getDatasetMeta(0).data[0];
+        if (!arc) return;
+        const a = arc.getProps(['x', 'y', 'innerRadius', 'outerRadius']);
+        const ctx = chart.ctx;
+        const light = ctx.createLinearGradient(0, a.y - a.outerRadius, 0, a.y + a.outerRadius);
+        light.addColorStop(0, 'rgba(255,255,255,.2)');
+        light.addColorStop(0.55, 'rgba(255,255,255,0)');
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(a.x, a.y, a.outerRadius, 0, Math.PI * 2);
+        ctx.arc(a.x, a.y, a.innerRadius, Math.PI * 2, 0, true);
+        ctx.fillStyle = light; ctx.fill();
+        ctx.restore();
+      }
+    };
+
     function buildTrafficChart(data) {
       const canvas = document.getElementById('trafficChart');
       if (!canvas || !data || data.length === 0) return;
@@ -3207,11 +3295,12 @@ button,input,select,textarea{font-family:inherit}
         type: 'bar',
         data: {
           labels: data.map(i => i.label),
-          datasets: [{ data: data.map(i => i.value), backgroundColor: '#0A84E8', borderRadius: 3, maxBarThickness: 22 }]
+          datasets: [{ data: data.map(i => i.value), backgroundColor: barGradient, borderRadius: 0, maxBarThickness: 20 }]
         },
-        plugins: [makeBarValueLabelPlugin(0)],
+        plugins: [bar3dPlugin, makeBarValueLabelPlugin(0, BAR_DEPTH)],
         options: {
           responsive: true, maintainAspectRatio: false,
+          layout: { padding: { top: 14, right: BAR_DEPTH } },
           plugins: { legend: { display: false } },
           scales: {
             x: { grid: { display: false }, ticks: { color: labelColor, font: { size: 9.5 }, autoSkip: false, maxRotation: 0,
@@ -3259,9 +3348,11 @@ button,input,select,textarea{font-family:inherit}
             borderWidth: 2
           }]
         },
+        plugins: [donut3dPlugin],
         options: {
           responsive: true, maintainAspectRatio: false,
-          cutout: '68%',
+          layout: { padding: { bottom: DONUT_DEPTH } },
+          cutout: '56%',
           plugins: {
             legend: { display: false },
             tooltip: {
