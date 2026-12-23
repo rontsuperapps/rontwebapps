@@ -1,0 +1,42 @@
+/* Menu Management */
+.menu-item-group[hidden]{display:none}
+.fa-gear{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Ccircle cx='12' cy='12' r='7'/%3E%3Cpath d='M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Ccircle cx='12' cy='12' r='7'/%3E%3Cpath d='M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2'/%3E%3C/svg%3E")}
+.mg-tabs{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.mg-tabs button{border:1px solid var(--border-color);background:var(--card-bg);color:var(--text-main);border-radius:9px;padding:6px 14px;font-size:12px;font-weight:600;cursor:pointer}
+.mg-tabs button small{display:block;font-size:10px;font-weight:500;opacity:.75}
+.mg-tabs button[aria-selected="true"]{background:var(--tsel-gradient);border-color:transparent;color:#fff}
+.mg-card{background:var(--card-bg);border:1px solid var(--border-color);border-radius:10px;padding:10px 12px;margin-bottom:8px;min-width:0}
+.mg-card h3{font-size:12.5px;color:var(--text-title)}
+.mg-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.mg-toolbar .form-select{max-width:320px;height:30px;font-size:11.5px;margin:0}
+.mg-range{justify-content:flex-start;font-size:11.5px}
+.mg-range .form-select{width:110px;padding-top:0;padding-bottom:0}
+.mg-muted{color:var(--text-muted);font-size:11px}
+.mg-message{font-size:11.5px;color:var(--success-color);margin-bottom:6px}
+.mg-message.error{color:var(--danger-color)}
+.mg-message:empty{display:none}
+.mg-scroll{overflow-x:auto}
+.mg-table{width:100%;border-collapse:collapse;font-size:11.5px}
+.mg-table th{text-align:left;font-size:10px;text-transform:uppercase;color:var(--text-title);background:var(--table-th-bg);padding:7px 8px;white-space:nowrap}
+.mg-table td{padding:5px 8px;border-bottom:1px solid var(--border-color);vertical-align:middle;color:var(--text-main)}
+.mg-table td small{display:block;font-size:10px;color:var(--text-muted)}
+.mg-table .form-select{height:28px;font-size:11.5px;padding:0 8px;margin:0;min-width:110px}
+.mg-actions{white-space:nowrap}
+.mg-btn{border:1px solid var(--border-color);background:var(--card-bg);color:var(--text-main);border-radius:999px;padding:4px 11px;margin-right:4px;font-size:10.5px;font-weight:700;cursor:pointer}
+.mg-btn.ok{background:#12A150;border-color:#12A150;color:#fff}
+.mg-btn.danger{background:#EC1C24;border-color:#EC1C24;color:#fff}
+.mg-chip{display:inline-block;border-radius:999px;padding:2px 8px;font-size:10px;font-weight:700;white-space:nowrap;background:rgba(255,153,0,.16);color:#B96D00}
+.mg-chip.active{background:rgba(18,161,80,.14);color:#0E8A43}
+.mg-chip.suspended,.mg-chip.rejected{background:rgba(236,28,36,.12);color:#D5001C}
+.mg-apis{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;margin-bottom:8px}
+.mg-apis .mg-card{margin:0}
+.mg-api-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.mg-api-head small{font-size:10px;color:var(--text-muted)}
+.mg-stats{display:grid;grid-template-columns:repeat(4,1fr);margin:8px 0;text-align:center}
+.mg-stats b{display:block;font-size:18px;color:var(--text-title)}
+.mg-stats small{font-size:10px;color:var(--text-muted)}
+.mg-control{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:11px}
+.mg-control .form-select{width:70px;height:28px;margin:0 0 0 4px;font-size:11.5px;padding:0 8px}
+.mg-bars{display:flex;align-items:flex-end;gap:2px;height:90px;margin-top:8px;overflow-x:auto}
+.mg-bars span{flex:1 0 4px;max-width:28px;background:var(--tsel-gradient);border-radius:2px 2px 0 0}
+@media(max-width:767px){.mg-toolbar .form-select{font-size:16px;height:36px}.mg-btn{padding:7px 12px}}
