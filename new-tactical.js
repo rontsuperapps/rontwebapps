@@ -9,13 +9,27 @@
   var num = function (n) { return Number(n || 0).toLocaleString('id-ID'); };
   var charts = {}, data = null;
   var view = { page: 1, size: 10, query: '', timer: null, request: 0 };
-  var PALETTE = ['#FF9900', '#6A3FC4', '#14213D', '#00A3A3', '#C2477F', '#8A8F98', '#B8860B'];
+  // Urutan tampil tetap; variasi penulisan status digabung ke nama yang sama.
+  var GROUPS = [
+    ['OPEN', /^OPEN$/, '#FF9900'], ['ASSIGN', /^ASSIGN(ED)?$/, '#6A3FC4'], ['KENDALA', /^KENDALA/, '#EC1C24'],
+    ['CANCEL', /^CANCEL(L?ED)?$/, '#8A8F98'], ['CLOSE', /^CLOSED?$/, '#1F6FD1'], ['COMPLETE', /^COMPLETED?$/, '#12A150']
+  ];
 
-  function colorOf(status, i) {
-    if (/^COMPLETE/.test(status)) return '#12A150';
-    if (/^CLOSE/.test(status)) return '#1F6FD1';
-    if (/^KENDALA/.test(status)) return '#EC1C24';
-    return PALETTE[i % PALETTE.length];
+  function grouped(statuses) {
+    var result = GROUPS.map(function (g) { return { status: g[0], count: 0, color: g[2] }; });
+    var other = { status: 'LAINNYA', count: 0, color: '#14213D', names: [] };
+    statuses.forEach(function (s) {
+      var i = GROUPS.findIndex(function (g) { return g[1].test(s.status); });
+      if (i >= 0) result[i].count += s.count;
+      else if (s.count) { other.count += s.count; other.names.push(s.status); }
+    });
+    // Status di luar daftar tetap ditampilkan agar jumlahnya cocok dengan TOTAL.
+    if (other.count) result.push(other);
+    return result;
+  }
+
+  function monthName(value) {
+    return new Date(value + '-01T00:00:00').toLocaleDateString('id-ID', { month: 'short', year: '2-digit' });
   }
 
   /* ---------- Menu dan kerangka halaman ---------- */
@@ -25,9 +39,14 @@
     '<p class="mg-message" id="ntMsg" role="status"></p>' +
     '<div class="nt-badges" id="ntBadges"></div>' +
     '<div class="nt-grid">' +
-      '<div class="mg-card"><h3>Complete &amp; Close 7 hari terakhir</h3><div class="nt-chart"><canvas id="ntDaily"></canvas></div><p class="mg-muted" id="ntDailyNote"></p></div>' +
+      '<div class="mg-card"><h3>Complete + Close 7 hari terakhir</h3><div class="nt-chart"><canvas id="ntDaily"></canvas></div><p class="mg-muted" id="ntDailyNote"></p></div>' +
       '<div class="mg-card"><h3>Persentase per status</h3><div class="nt-donut"><div class="nt-chart"><canvas id="ntStatus"></canvas></div><div class="nt-legend" id="ntLegend"></div></div></div>' +
     '</div>' +
+    '<div class="nt-grid">' +
+      '<div class="mg-card"><h3>Tren total Close + Complete per bulan</h3><div class="nt-chart"><canvas id="ntTrend"></canvas></div></div>' +
+      '<div class="mg-card"><h3>Bulanan Close + Complete</h3><div class="nt-month-sum" id="ntMonthSum"></div><div class="mg-scroll nt-month-table"><table class="mg-table" id="ntMonths"></table></div></div>' +
+    '</div>' +
+    '<div class="mg-card"><h3>Perolehan Close + Complete per Service Area</h3><div class="nt-areas" id="ntAreas"></div></div>' +
     '<div class="nt-grid nt-kendala">' +
       '<div class="mg-card"><h3>Kendala</h3><div class="nt-total" id="ntKendala">0</div><p class="mg-muted">10 keterangan terbanyak</p><div id="ntReasons"></div></div>' +
       '<div class="mg-card"><div class="mg-toolbar"><h3>Detail kendala</h3><input type="search" id="ntSearch" class="form-select" placeholder="Cari no inet, STO, keterangan..." aria-label="Cari kendala"></div>' +
@@ -69,8 +88,8 @@
 
   function render() {
     $('pageSubtitle').innerText = data.last_import ? 'Data import terakhir: ' + data.last_import : 'Belum ada data import';
-    $('ntBadges').innerHTML = badge('TOTAL ORDER', data.total, true) +
-      data.statuses.map(function (s) { return badge(s.status, s.count); }).join('');
+    var list = grouped(data.statuses);
+    $('ntBadges').innerHTML = list.map(function (s) { return badge(s.status, s.count); }).join('') + badge('TOTAL', data.total, true);
     $('ntKendala').textContent = num(data.kendala_total);
     var max = data.reasons.length ? data.reasons[0].count : 1;
     $('ntReasons').innerHTML = data.reasons.map(function (r) {
@@ -83,7 +102,51 @@
     if (!shown) notes.push('Tidak ada Complete/Close dalam 7 hari terakhir' + (data.latest_done ? ', terakhir ' + data.latest_done.split('-').reverse().join('/') : '') + '.');
     if (data.unreadable) notes.push(num(data.unreadable) + ' tanggal tidak terbaca, contoh: "' + data.unreadable_sample + '".');
     $('ntDailyNote').textContent = notes.join(' ');
+    renderMonths();
+    renderAreas();
     drawCharts();
+  }
+
+  function renderMonths() {
+    var months = data.months || [];
+    var total = function (m) { return m ? m.complete + m.close : 0; };
+    var current = months[months.length - 1], previous = months[months.length - 2];
+    var diff = total(current) - total(previous);
+    $('ntMonthSum').innerHTML = current ?
+      '<div><small>Bulan ini</small><b>' + num(total(current)) + '</b></div>' +
+      '<div><small>Bulan lalu</small><b>' + num(total(previous)) + '</b></div>' +
+      '<div><small>Selisih</small><b class="' + (diff < 0 ? 'down' : 'up') + '">' + (diff > 0 ? '+' : '') + num(diff) + '</b></div>' : '';
+    $('ntMonths').innerHTML = '<thead><tr><th>Bulan</th><th>Close</th><th>Complete</th><th>Total</th></tr></thead><tbody>' +
+      months.slice().reverse().map(function (m) {
+        return '<tr><td>' + esc(monthName(m.month)) + '</td><td>' + num(m.close) + '</td><td>' + num(m.complete) + '</td><td><b>' + num(total(m)) + '</b></td></tr>';
+      }).join('') + '</tbody>';
+  }
+
+  function renderAreas() {
+    var areas = data.areas || [];
+    var max = areas.length ? areas[0].complete + areas[0].close : 1;
+    $('ntAreas').innerHTML = areas.map(function (a) {
+      var sum = a.complete + a.close;
+      return '<div class="nt-area" title="' + esc(a.area) + ': Close ' + num(a.close) + ', Complete ' + num(a.complete) + '">' +
+        '<span>' + esc(a.area) + '</span><div><i style="width:' + (sum / max * 100) + '%"></i></div><b>' + num(sum) + '</b></div>';
+    }).join('') || '<p class="mg-muted">Belum ada Close atau Complete.</p>';
+  }
+
+  // Satu batang gradasi (Close + Complete digabung).
+  function totalBar(canvas, labels, values, muted) {
+    return new Chart(canvas, {
+      type: 'bar',
+      data: { labels: labels, datasets: [{ label: 'Close + Complete', data: values, backgroundColor: '#EC1C24', maxBarThickness: 22 }] },
+      plugins: [depth3d],
+      options: {
+        responsive: true, maintainAspectRatio: false, layout: { padding: { top: 16, right: 6 } },
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { display: false }, ticks: { color: muted, font: { size: 10 } } },
+          y: { beginAtZero: true, ticks: { color: muted, precision: 0, font: { size: 10 } } }
+        }
+      }
+    });
   }
 
   // Sisi atas dan samping batang agar tampak 3D seperti chart Inbox.
@@ -124,35 +187,21 @@
     if (!window.Chart) return;
     Object.keys(charts).forEach(function (k) { charts[k].destroy(); });
     var muted = getComputedStyle(document.body).getPropertyValue('--text-muted').trim() || '#6b7280';
-    charts.daily = new Chart($('ntDaily'), {
-      type: 'bar',
-      data: {
-        labels: data.days.map(function (d) {
-          return new Date(d.day + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'short', day: '2-digit', month: 'short' });
-        }),
-        datasets: [
-          { label: 'Complete', data: data.days.map(function (d) { return d.complete; }), backgroundColor: '#12A150', maxBarThickness: 18 },
-          { label: 'Close', data: data.days.map(function (d) { return d.close; }), backgroundColor: '#1F6FD1', maxBarThickness: 18 }
-        ]
-      },
-      plugins: [depth3d],
-      options: {
-        responsive: true, maintainAspectRatio: false, layout: { padding: { top: 16, right: 6 } },
-        plugins: { legend: { labels: { color: muted, boxWidth: 10, font: { size: 10 } } } },
-        scales: {
-          x: { grid: { display: false }, ticks: { color: muted, font: { size: 10 } } },
-          y: { beginAtZero: true, ticks: { color: muted, precision: 0, font: { size: 10 } } }
-        }
-      }
-    });
-    var colors = data.statuses.map(function (s, i) { return colorOf(s.status, i); });
-    var total = data.statuses.reduce(function (n, s) { return n + s.count; }, 0);
+    charts.daily = totalBar($('ntDaily'), data.days.map(function (d) {
+      return new Date(d.day + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'short', day: '2-digit', month: 'short' });
+    }), data.days.map(function (d) { return d.complete + d.close; }), muted);
+    var months = data.months || [];
+    charts.trend = totalBar($('ntTrend'), months.map(function (m) { return monthName(m.month); }),
+      months.map(function (m) { return m.complete + m.close; }), muted);
+    var list = grouped(data.statuses);
+    var colors = list.map(function (s) { return s.color; });
+    var total = list.reduce(function (n, s) { return n + s.count; }, 0);
     var pct = function (n) { return total ? (n / total * 100).toFixed(1).replace('.', ',') : '0'; };
     charts.status = new Chart($('ntStatus'), {
       type: 'doughnut',
       data: {
-        labels: data.statuses.map(function (s) { return s.status; }),
-        datasets: [{ data: data.statuses.map(function (s) { return s.count; }), backgroundColor: colors, borderWidth: 0 }]
+        labels: list.map(function (s) { return s.status; }),
+        datasets: [{ data: list.map(function (s) { return s.count; }), backgroundColor: colors, borderWidth: 0 }]
       },
       plugins: [donut3dPlugin],
       options: {
@@ -160,8 +209,8 @@
         plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (c) { return c.label + ': ' + num(c.raw) + ' (' + pct(c.raw) + '%)'; } } } }
       }
     });
-    $('ntLegend').innerHTML = data.statuses.map(function (s, i) {
-      return '<div><i style="background:' + colors[i] + '"></i><span>' + esc(s.status) + '</span><b>' + pct(s.count) + '%</b></div>';
+    $('ntLegend').innerHTML = list.map(function (s, i) {
+      return '<div title="' + esc((s.names || []).join(', ')) + '"><i style="background:' + colors[i] + '"></i><span>' + esc(s.status) + '</span><b>' + pct(s.count) + '%</b></div>';
     }).join('');
   }
 
