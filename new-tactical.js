@@ -8,7 +8,7 @@
   var esc = function (v) { return escapeHtml(v); };
   var num = function (n) { return Number(n || 0).toLocaleString('id-ID'); };
   var charts = {}, data = null;
-  var view = { page: 1, size: 10, query: '', timer: null, request: 0 };
+  var month = ''; // bulan yang dipilih untuk grafik harian
   // Urutan tampil tetap; variasi penulisan status digabung ke nama yang sama.
   var GROUPS = [
     ['OPEN', /^OPEN$/, '#FF9900'], ['ASSIGN', /^ASSIGN(ED)?$/, '#6A3FC4'], ['KENDALA', /^KENDALA/, '#EC1C24'],
@@ -35,36 +35,36 @@
   /* ---------- Menu dan kerangka halaman ---------- */
   anchor.insertAdjacentHTML('afterend',
     '<a class="sub-nav-item" id="nav-newtactical" onclick="switchPage(\'newtactical\')"><span class="nav-icon-bullet"></span> New Tactical</a>');
+  function chartCard(title, canvas, extra) {
+    return '<div class="mg-card"><div class="nt-head"><h3>' + title + '</h3>' + (extra || '') + '</div><div class="nt-chart"><canvas id="' + canvas + '"></canvas></div></div>';
+  }
+  function monthPicker(id) {
+    return '<select class="form-select nt-month" id="' + id + '" aria-label="Pilih bulan"></select>';
+  }
+  function monthlyCard(title, key) {
+    return '<div class="mg-card"><h3>' + title + '</h3><div class="nt-month-sum" id="ntSum' + key + '"></div><div class="mg-scroll nt-month-table"><table class="mg-table" id="ntTable' + key + '"></table></div></div>';
+  }
+  function tableCard(title, id) {
+    return '<div class="mg-card"><h3>' + title + '</h3><div class="mg-scroll nt-dev"><table class="mg-table" id="' + id + '"></table></div></div>';
+  }
+  function row(a, b, cls) { return '<div class="nt-grid ' + (cls || '') + '">' + a + b + '</div>'; }
+
   mgmt.addPage('newtactical', 'New Tactical', 'Progres tactical dari data import terakhir', load,
     '<p class="mg-message" id="ntMsg" role="status"></p>' +
     '<div class="nt-badges" id="ntBadges"></div>' +
-    '<div class="nt-grid">' +
-      '<div class="mg-card"><h3>Complete + Close 7 hari terakhir</h3><div class="nt-chart"><canvas id="ntDaily"></canvas></div><p class="mg-muted" id="ntDailyNote"></p></div>' +
-      '<div class="mg-card"><h3>Persentase per status</h3><div class="nt-donut"><div class="nt-chart"><canvas id="ntStatus"></canvas></div><div class="nt-legend" id="ntLegend"></div></div></div>' +
-    '</div>' +
-    '<div class="nt-grid">' +
-      '<div class="mg-card"><h3>Tren total Close + Complete per bulan</h3><div class="nt-chart"><canvas id="ntTrend"></canvas></div></div>' +
-      '<div class="mg-card"><h3>Bulanan Close + Complete</h3><div class="nt-month-sum" id="ntMonthSum"></div><div class="mg-scroll nt-month-table"><table class="mg-table" id="ntMonths"></table></div></div>' +
-    '</div>' +
+    row(chartCard('Complete + Close per hari', 'ntDaily', monthPicker('ntMonthA')),
+      '<div class="mg-card"><h3>Persentase per status</h3><div class="nt-donut"><div class="nt-chart"><canvas id="ntStatus"></canvas></div><div class="nt-legend" id="ntLegend"></div></div></div>') +
+    row(chartCard('Tren total Close + Complete per bulan', 'ntTrend'), monthlyCard('Bulanan Close + Complete', 'Done')) +
     '<div class="mg-card"><h3>Perolehan Close + Complete per Service Area</h3><div class="nt-areas" id="ntAreas"></div></div>' +
-    '<div class="nt-grid nt-kendala">' +
-      '<div class="mg-card"><h3>Kendala</h3><div class="nt-total" id="ntKendala">0</div><p class="mg-muted">10 keterangan terbanyak</p><div id="ntReasons"></div></div>' +
-      '<div class="mg-card"><div class="mg-toolbar"><h3>Detail kendala</h3><input type="search" id="ntSearch" class="form-select" placeholder="Cari no inet, STO, keterangan..." aria-label="Cari kendala"></div>' +
-        '<div class="mg-scroll"><table class="mg-table" id="ntTable"></table></div>' +
-        '<div class="mg-pager"><label>Tampil <select id="ntSize" class="form-select">' +
-          [10, 20, 30, 40, 50].map(function (n) { return '<option>' + n + '</option>'; }).join('') +
-        '</select></label><span class="mg-muted" id="ntInfo"></span>' +
-        '<span><button type="button" class="mg-btn" id="ntPrev">Sebelumnya</button><button type="button" class="mg-btn" id="ntNext">Berikutnya</button></span></div>' +
-      '</div>' +
-    '</div>');
+    row(chartCard('Tren total Kendala per bulan', 'ntKendalaTrend'), monthlyCard('Bulanan Kendala', 'Kendala')) +
+    row('<div class="mg-card"><h3>Perolehan Kendala per Service Area</h3><div class="nt-areas" id="ntKendalaAreas"></div></div>',
+      '<div class="mg-card"><h3>Kendala</h3><div class="nt-total" id="ntKendala">0</div><p class="mg-muted">10 keterangan terbanyak</p><div id="ntReasons"></div></div>') +
+    '<h2 class="nt-divider"><span>Compare Tactical</span></h2>' +
+    row(chartCard('Complete + Close vs Complete config harian', 'ntCmpDaily', monthPicker('ntMonthB')), tableCard('Deviasi harian', 'ntDevDaily')) +
+    row(chartCard('Complete + Close vs Complete config bulanan', 'ntCmpMonthly'), tableCard('Deviasi bulanan', 'ntDevMonthly')));
 
-  $('ntSize').addEventListener('change', function () { view.size = Number(this.value); view.page = 1; loadDetail(); });
-  $('ntPrev').addEventListener('click', function () { view.page--; loadDetail(); });
-  $('ntNext').addEventListener('click', function () { view.page++; loadDetail(); });
-  $('ntSearch').addEventListener('input', function () {
-    view.query = this.value; view.page = 1;
-    clearTimeout(view.timer);
-    view.timer = setTimeout(loadDetail, 350);
+  ['ntMonthA', 'ntMonthB'].forEach(function (id) {
+    $(id).addEventListener('change', function () { month = this.value; renderDaily(); drawCharts(); });
   });
   // Warna teks chart mengikuti mode terang/gelap.
   new MutationObserver(function () { if (data) drawCharts(); })
@@ -78,7 +78,6 @@
     return mgmt.rpc('tactical_dashboard').then(function (d) {
       data = d;
       render();
-      return loadDetail();
     }).catch(function (err) { message('Gagal memuat New Tactical: ' + err.message); });
   }
 
@@ -86,63 +85,104 @@
     return '<div class="nt-badge' + (main ? ' main' : '') + '"><span>' + esc(label) + '</span><b>' + num(value) + '</b></div>';
   }
 
+  // Rekap per bulan dari data harian (12 bulan terakhir).
+  function monthly() {
+    var map = {};
+    data.daily.forEach(function (d) {
+      var key = d.day.slice(0, 7);
+      var m = map[key] || (map[key] = { month: key, done: 0, kendala: 0, config: 0 });
+      m.done += d.done; m.kendala += d.kendala; m.config += d.config;
+    });
+    return Object.keys(map).sort().map(function (k) { return map[k]; });
+  }
+  function daysOfMonth() { return data.daily.filter(function (d) { return d.day.slice(0, 7) === month; }); }
+  function dayName(value) { return String(Number(value.slice(8))); }
+
   function render() {
     $('pageSubtitle').innerText = data.last_import ? 'Data import terakhir: ' + data.last_import : 'Belum ada data import';
     var list = grouped(data.statuses);
     $('ntBadges').innerHTML = list.map(function (s) { return badge(s.status, s.count); }).join('') + badge('TOTAL', data.total, true);
+
+    var months = monthly();
+    if (!months.some(function (m) { return m.month === month; })) month = months[months.length - 1].month;
+    var options = months.slice().reverse().map(function (m) { return '<option value="' + m.month + '">' + esc(monthName(m.month)) + '</option>'; }).join('');
+    $('ntMonthA').innerHTML = $('ntMonthB').innerHTML = options;
+
+    renderSummary('Done', months, 'done', false);
+    renderSummary('Kendala', months, 'kendala', true);
+    renderAreas('ntAreas', data.areas.map(function (a) { return { area: a.area, count: a.complete + a.close }; }), 'Belum ada Close atau Complete.');
+    renderAreas('ntKendalaAreas', data.kendala_areas, 'Tidak ada kendala.');
+    renderReasons();
+    renderDeviation('ntDevMonthly', 'Bulan', months.slice().reverse(), function (m) { return monthName(m.month); });
+    renderDaily();
+    drawCharts();
+  }
+
+  function renderDaily() {
+    $('ntMonthA').value = $('ntMonthB').value = month;
+    renderDeviation('ntDevDaily', 'Tanggal', daysOfMonth(), function (d) { return d.day.split('-').reverse().join('/'); });
+  }
+
+  // lowerIsBetter: kenaikan kendala diberi warna merah.
+  function renderSummary(key, months, field, lowerIsBetter) {
+    var current = months[months.length - 1][field];
+    var previous = months.length > 1 ? months[months.length - 2][field] : 0;
+    var diff = current - previous;
+    var tone = diff === 0 ? '' : (diff > 0) !== lowerIsBetter ? 'up' : 'down';
+    $('ntSum' + key).innerHTML = '<div><small>Bulan ini</small><b>' + num(current) + '</b></div>' +
+      '<div><small>Bulan lalu</small><b>' + num(previous) + '</b></div>' +
+      '<div><small>Selisih</small><b class="' + tone + '">' + (diff > 0 ? '+' : '') + num(diff) + '</b></div>';
+    $('ntTable' + key).innerHTML = '<thead><tr><th>Bulan</th><th>Total</th></tr></thead><tbody>' +
+      months.slice().reverse().map(function (m) { return '<tr><td>' + esc(monthName(m.month)) + '</td><td><b>' + num(m[field]) + '</b></td></tr>'; }).join('') + '</tbody>';
+  }
+
+  // Deviasi = (Complete + Close) - Complete config.
+  function renderDeviation(id, label, rows, name) {
+    var sum = { done: 0, config: 0 };
+    var line = function (title, done, config, tag) {
+      var dev = done - config;
+      var pct = config ? (dev > 0 ? '+' : '') + (dev / config * 100).toFixed(1).replace('.', ',') + '%' : '-';
+      return '<tr' + (tag || '') + '><td>' + title + '</td><td>' + num(done) + '</td><td>' + num(config) + '</td>' +
+        '<td class="' + (dev > 0 ? 'nt-plus' : dev < 0 ? 'nt-minus' : '') + '">' + (dev > 0 ? '+' : '') + num(dev) + '</td><td>' + pct + '</td></tr>';
+    };
+    var body = rows.map(function (r) {
+      sum.done += r.done; sum.config += r.config;
+      return line(esc(name(r)), r.done, r.config);
+    }).join('');
+    $(id).innerHTML = '<thead><tr><th>' + label + '</th><th>Complete + Close</th><th>Complete Config</th><th>Deviasi</th><th>%</th></tr></thead><tbody>' +
+      body + line('TOTAL', sum.done, sum.config, ' class="nt-sum"') + '</tbody>';
+  }
+
+  function renderAreas(id, areas, emptyText) {
+    var max = areas.length ? areas[0].count : 1;
+    $(id).innerHTML = areas.map(function (a) {
+      return '<div class="nt-area" title="' + esc(a.area) + ': ' + num(a.count) + '"><span>' + esc(a.area) + '</span>' +
+        '<div><i style="width:' + (a.count / max * 100) + '%"></i></div><b>' + num(a.count) + '</b></div>';
+    }).join('') || '<p class="mg-muted">' + emptyText + '</p>';
+  }
+
+  function renderReasons() {
     $('ntKendala').textContent = num(data.kendala_total);
     var max = data.reasons.length ? data.reasons[0].count : 1;
     $('ntReasons').innerHTML = data.reasons.map(function (r) {
       return '<div class="nt-reason"><span title="' + esc(r.keterangan) + '">' + esc(r.keterangan) + '</span><b>' + num(r.count) + '</b>' +
         '<i style="width:' + (r.count / max * 100) + '%"></i></div>';
     }).join('') || '<p class="mg-muted">Tidak ada data berstatus kendala.</p>';
-
-    var shown = data.days.reduce(function (n, d) { return n + d.complete + d.close; }, 0);
-    var notes = [];
-    if (!shown) notes.push('Tidak ada Complete/Close dalam 7 hari terakhir' + (data.latest_done ? ', terakhir ' + data.latest_done.split('-').reverse().join('/') : '') + '.');
-    if (data.unreadable) notes.push(num(data.unreadable) + ' tanggal tidak terbaca, contoh: "' + data.unreadable_sample + '".');
-    $('ntDailyNote').textContent = notes.join(' ');
-    renderMonths();
-    renderAreas();
-    drawCharts();
   }
 
-  function renderMonths() {
-    var months = data.months || [];
-    var total = function (m) { return m ? m.complete + m.close : 0; };
-    var current = months[months.length - 1], previous = months[months.length - 2];
-    var diff = total(current) - total(previous);
-    $('ntMonthSum').innerHTML = current ?
-      '<div><small>Bulan ini</small><b>' + num(total(current)) + '</b></div>' +
-      '<div><small>Bulan lalu</small><b>' + num(total(previous)) + '</b></div>' +
-      '<div><small>Selisih</small><b class="' + (diff < 0 ? 'down' : 'up') + '">' + (diff > 0 ? '+' : '') + num(diff) + '</b></div>' : '';
-    $('ntMonths').innerHTML = '<thead><tr><th>Bulan</th><th>Close</th><th>Complete</th><th>Total</th></tr></thead><tbody>' +
-      months.slice().reverse().map(function (m) {
-        return '<tr><td>' + esc(monthName(m.month)) + '</td><td>' + num(m.close) + '</td><td>' + num(m.complete) + '</td><td><b>' + num(total(m)) + '</b></td></tr>';
-      }).join('') + '</tbody>';
-  }
-
-  function renderAreas() {
-    var areas = data.areas || [];
-    var max = areas.length ? areas[0].complete + areas[0].close : 1;
-    $('ntAreas').innerHTML = areas.map(function (a) {
-      var sum = a.complete + a.close;
-      return '<div class="nt-area" title="' + esc(a.area) + ': Close ' + num(a.close) + ', Complete ' + num(a.complete) + '">' +
-        '<span>' + esc(a.area) + '</span><div><i style="width:' + (sum / max * 100) + '%"></i></div><b>' + num(sum) + '</b></div>';
-    }).join('') || '<p class="mg-muted">Belum ada Close atau Complete.</p>';
-  }
-
-  // Satu batang gradasi (Close + Complete digabung).
-  function totalBar(canvas, labels, values, muted) {
-    return new Chart(canvas, {
+  function barChart(id, labels, sets, muted) {
+    return new Chart($(id), {
       type: 'bar',
-      data: { labels: labels, datasets: [{ label: 'Close + Complete', data: values, backgroundColor: '#EC1C24', maxBarThickness: 22 }] },
+      data: {
+        labels: labels,
+        datasets: sets.map(function (s) { return { label: s[0], data: s[1], backgroundColor: s[2], maxBarThickness: 20 }; })
+      },
       plugins: [depth3d],
       options: {
         responsive: true, maintainAspectRatio: false, layout: { padding: { top: 16, right: 6 } },
-        plugins: { legend: { display: false } },
+        plugins: { legend: { display: sets.length > 1, labels: { color: muted, boxWidth: 10, font: { size: 10 } } } },
         scales: {
-          x: { grid: { display: false }, ticks: { color: muted, font: { size: 10 } } },
+          x: { grid: { display: false }, ticks: { color: muted, font: { size: 9.5 } } },
           y: { beginAtZero: true, ticks: { color: muted, precision: 0, font: { size: 10 } } }
         }
       }
@@ -172,9 +212,12 @@
             ctx.restore();
           });
           var value = set.data[index];
+          // Saat batang sangat rapat, angka tetap bisa dilihat lewat tooltip dan tabel.
           ctx.save();
           ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--text-title').trim() || '#14213D';
           ctx.font = '700 10px "Plus Jakarta Sans", sans-serif';
+          // Angka yang tidak muat disembunyikan; tetap ada di tooltip dan tabel.
+          if (ctx.measureText(num(value)).width > b.width + (chart.data.datasets.length > 1 ? 2 : 12)) { ctx.restore(); return; }
           ctx.textAlign = 'center';
           ctx.fillText(num(value), b.x, b.y - d - 3);
           ctx.restore();
@@ -187,12 +230,18 @@
     if (!window.Chart) return;
     Object.keys(charts).forEach(function (k) { charts[k].destroy(); });
     var muted = getComputedStyle(document.body).getPropertyValue('--text-muted').trim() || '#6b7280';
-    charts.daily = totalBar($('ntDaily'), data.days.map(function (d) {
-      return new Date(d.day + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'short', day: '2-digit', month: 'short' });
-    }), data.days.map(function (d) { return d.complete + d.close; }), muted);
-    var months = data.months || [];
-    charts.trend = totalBar($('ntTrend'), months.map(function (m) { return monthName(m.month); }),
-      months.map(function (m) { return m.complete + m.close; }), muted);
+    var months = monthly(), days = daysOfMonth();
+    var pick = function (rows, field) { return rows.map(function (r) { return r[field]; }); };
+    var monthLabels = months.map(function (m) { return monthName(m.month); });
+    var dayLabels = days.map(function (d) { return dayName(d.day); });
+
+    charts.daily = barChart('ntDaily', dayLabels, [['Complete + Close', pick(days, 'done'), '#EC1C24']], muted);
+    charts.trend = barChart('ntTrend', monthLabels, [['Close + Complete', pick(months, 'done'), '#EC1C24']], muted);
+    charts.kendala = barChart('ntKendalaTrend', monthLabels, [['Kendala', pick(months, 'kendala'), '#FF9900']], muted);
+    charts.cmpDaily = barChart('ntCmpDaily', dayLabels,
+      [['Complete + Close', pick(days, 'done'), '#EC1C24'], ['Complete Config', pick(days, 'config'), '#1F6FD1']], muted);
+    charts.cmpMonthly = barChart('ntCmpMonthly', monthLabels,
+      [['Complete + Close', pick(months, 'done'), '#EC1C24'], ['Complete Config', pick(months, 'config'), '#1F6FD1']], muted);
     var list = grouped(data.statuses);
     var colors = list.map(function (s) { return s.color; });
     var total = list.reduce(function (n, s) { return n + s.count; }, 0);
@@ -212,22 +261,5 @@
     $('ntLegend').innerHTML = list.map(function (s, i) {
       return '<div title="' + esc((s.names || []).join(', ')) + '"><i style="background:' + colors[i] + '"></i><span>' + esc(s.status) + '</span><b>' + pct(s.count) + '%</b></div>';
     }).join('');
-  }
-
-  function loadDetail() {
-    var request = ++view.request;
-    return mgmt.rpc('tactical_kendala', { p_search: view.query, p_offset: (view.page - 1) * view.size, p_limit: view.size }).then(function (d) {
-      if (request !== view.request) return; // hasil pencarian lama diabaikan
-      var pages = Math.max(1, Math.ceil(d.total / view.size));
-      var heads = ['No Inet', 'Ticket ID', 'Service Area', 'STO', 'Keterangan', 'Aktivitas Terakhir'];
-      $('ntTable').innerHTML = '<thead><tr>' + heads.map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr></thead><tbody>' +
-        (d.rows.map(function (r) {
-          return '<tr><td>' + [r.no_inet, r.ticket_id, r.service_area, r.id_sto].map(function (v) { return esc(v || '-'); }).join('</td><td>') +
-            '</td><td class="nt-note">' + esc(r.keterangan || '-') + '</td><td>' + esc(r.last_activity_datestamp || '-') + '</td></tr>';
-        }).join('') || '<tr><td colspan="6" class="mg-muted">Tidak ada data.</td></tr>') + '</tbody>';
-      $('ntInfo').textContent = num(d.total) + ' data · halaman ' + view.page + '/' + pages;
-      $('ntPrev').disabled = view.page <= 1;
-      $('ntNext').disabled = view.page >= pages;
-    }).catch(function (err) { message('Gagal memuat detail kendala: ' + err.message); });
   }
 })();
