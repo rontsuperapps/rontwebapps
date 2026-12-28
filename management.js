@@ -42,7 +42,7 @@
       '<div class="icon-box-wrapper"><i class="fa-solid fa-gear"></i></div><span class="menu-title-text">Management</span></div>' +
       '<i class="fa-solid fa-chevron-right arrow-icon"></i></button><div class="submenu-list">' +
       sub('nav-users', 'users', 'User') + sub('nav-traffic', 'traffic', 'Traffic') +
-      '<a class="sub-nav-item disabled"><span class="nav-icon-bullet"></span> Data (segera)</a></div>';
+      sub('nav-data', 'data', 'Data') + '</div>';
     menu.appendChild(group);
 
     var host = $('page-config').parentNode;
@@ -290,6 +290,14 @@
   };
 
   mount();
+  // Dipakai halaman Management tambahan (management-data.js).
+  window.RontMgmt = {
+    rpc: rpc,
+    addPage: function (name, title, subtitle, load, html) {
+      $('page-config').parentNode.insertAdjacentHTML('beforeend', '<div class="page-section" id="page-' + name + '">' + html + '</div>');
+      PAGES[name] = [title, subtitle, load];
+    }
+  };
   window.RontSB.getMyProfile().then(function (p) {
     var admin = p.status === 'active' && /^(admin|administrator)$/i.test(p.role);
     $('mgGroup').hidden = !admin;
