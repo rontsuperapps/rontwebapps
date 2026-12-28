@@ -6,7 +6,7 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (v) { return escapeHtml(v); };
-  var state = { tab: 'web', web: [], tech: [], editing: null, query: '', hours: 24 };
+  var state = { tab: 'web', web: [], tech: [], editing: null, query: '', hours: 24, page: 1, size: 10 };
   var NAMES = {
     'telegram-bot': ['Bot Telegram', 'Perintah dan tombol bot'],
     'auth-api': ['Auth API', 'Login, daftar, reset password'],
@@ -57,6 +57,10 @@
           '<span id="mgCount" class="mg-muted"></span></div>' +
           '<p class="mg-message" id="mgUserMsg" role="status"></p>' +
           '<div class="mg-scroll"><table class="mg-table" id="mgTable"></table></div>' +
+          '<div class="mg-pager"><label>Tampil <select id="mgSize" class="form-select">' +
+            [10, 20, 30, 40, 50].map(function (n) { return '<option value="' + n + '">' + n + '</option>'; }).join('') +
+          '</select></label><span id="mgPageInfo" class="mg-muted"></span>' +
+          '<span><button type="button" class="mg-btn" id="mgPrev">Sebelumnya</button><button type="button" class="mg-btn" id="mgNext">Berikutnya</button></span></div>' +
         '</div>' +
       '</div>' +
       '<div class="page-section" id="page-traffic">' +
@@ -70,9 +74,12 @@
 
     $('page-users').querySelector('.mg-tabs').addEventListener('click', function (e) {
       var btn = e.target.closest('button[data-tab]');
-      if (btn) { state.tab = btn.dataset.tab; state.editing = null; message('mgUserMsg', ''); renderUsers(); }
+      if (btn) { state.tab = btn.dataset.tab; state.editing = null; state.page = 1; message('mgUserMsg', ''); renderUsers(); }
     });
-    $('mgSearch').addEventListener('input', function () { state.query = this.value.trim().toLowerCase(); renderUsers(); });
+    $('mgSearch').addEventListener('input', function () { state.query = this.value.trim().toLowerCase(); state.page = 1; renderUsers(); });
+    $('mgSize').addEventListener('change', function () { state.size = Number(this.value); state.page = 1; renderUsers(); });
+    $('mgPrev').addEventListener('click', function () { state.page--; state.editing = null; renderUsers(); });
+    $('mgNext').addEventListener('click', function () { state.page++; state.editing = null; renderUsers(); });
     $('mgTable').addEventListener('click', onUserClick);
     $('mgTable').addEventListener('change', onRoleChange);
     $('mgHours').addEventListener('change', function () { state.hours = Number(this.value); loadTraffic(); });
@@ -88,7 +95,7 @@
     }).catch(function (err) { message('mgUserMsg', 'Gagal memuat user: ' + err.message, true); });
   }
 
-  var STATUS_LABEL = { pending_telegram: 'Belum aktivasi', pending_approval: 'Menunggu approval', active: 'Aktif', rejected: 'Ditolak', suspended: 'Nonaktif', inactive: 'Belum register' };
+  var STATUS_LABEL = { pending_telegram: 'Belum aktivasi', pending_approval: 'Menunggu approval', active: 'Aktif', rejected: 'Ditolak', suspended: 'Nonaktif', inactive: 'Belum register', pending: 'Menunggu approval' };
   function chip(status) { return '<span class="mg-chip ' + esc(status) + '">' + esc(STATUS_LABEL[status] || status) + '</span>'; }
   function button(action, id, label, tone) {
     return '<button type="button" class="mg-btn ' + (tone || '') + '" data-action="' + action + '" data-id="' + esc(id) + '">' + label + '</button>';
@@ -115,29 +122,57 @@
     });
   }
 
-  function techRows() {
-    return state.tech.filter(function (t) { return matches([t.nama_teknisi, t.nik_teknisi, t.username, t.telegram_id]); }).map(function (t) {
-      var edit = String(state.editing) === String(t.id);
-      var nama = edit ? '<input class="form-select" id="mgEditNama" aria-label="Nama" value="' + esc(t.nama_teknisi) + '">' : '<b>' + esc(t.nama_teknisi || '-') + '</b>';
-      var nik = edit ? '<input class="form-select" id="mgEditNik" aria-label="NIK" inputmode="numeric" value="' + esc(t.nik_teknisi) + '">' : esc(t.nik_teknisi || '-');
-      var acts = edit ? button('save', t.id, 'Simpan', 'ok') + button('cancel', t.id, 'Batal')
-        : button('edit', t.id, 'Edit') + button('toggle', t.id, t.status === 'suspended' ? 'Aktifkan' : 'Nonaktifkan', t.status === 'suspended' ? 'ok' : 'danger') + button('delete', t.id, 'Hapus', 'danger');
-      return '<tr><td>' + nama + '</td><td>' + nik + '</td><td>' + esc(t.username ? '@' + t.username : '-') + '</td>' +
-        '<td>' + esc(t.telegram_id || '-') + '</td><td>' + esc(when(t.registered_at)) + '</td>' +
-        '<td>' + chip(t.status || 'active') + '</td><td class="mg-actions">' + acts + '</td></tr>';
+  var TECH_COLS = ['id', 'telegram_id', 'username', 'nik_teknisi', 'nama_teknisi', 'position_name', 'plotting', 'service_area', 'companies', 'registered_at', 'status'];
+
+  function techList() {
+    return state.tech.filter(function (t) {
+      return matches(TECH_COLS.map(function (k) { return t[k] == null ? '' : t[k]; }).concat(STATUS_LABEL[t.status] || ''));
+    }).sort(function (a, b) {
+      return (b.status === 'pending') - (a.status === 'pending') || a.id - b.id;
     });
+  }
+
+  function techRow(t) {
+    var edit = String(state.editing) === String(t.id);
+    var cells = TECH_COLS.map(function (k) {
+      if (k === 'status') return chip(t.status || 'active');
+      if (k === 'registered_at') return esc(when(t.registered_at));
+      if (edit && k === 'nik_teknisi') return '<input class="form-select" id="mgEditNik" aria-label="NIK" inputmode="numeric" value="' + esc(t.nik_teknisi) + '">';
+      if (edit && k === 'nama_teknisi') return '<input class="form-select" id="mgEditNama" aria-label="Nama" value="' + esc(t.nama_teknisi) + '">';
+      var value = esc(t[k] == null || t[k] === '' ? '-' : t[k]);
+      if (k === 'nama_teknisi' && t.status === 'pending') {
+        if (t.pending_nama) value += '<small>Usulan: ' + esc(t.pending_nama) + '</small>';
+        else if (t.pending_new) value += '<small>NIK baru</small>';
+      }
+      return value;
+    });
+    var acts;
+    if (edit) acts = button('save', t.id, 'Simpan', 'ok') + button('cancel', t.id, 'Batal');
+    else if (t.status === 'pending') acts = button('approve', t.id, 'Approve', 'ok') + button('reject', t.id, 'Reject', 'danger');
+    else acts = button('edit', t.id, 'Edit') +
+      button('toggle', t.id, t.status === 'suspended' ? 'Aktifkan' : 'Nonaktifkan', t.status === 'suspended' ? 'ok' : 'danger') +
+      button('delete', t.id, 'Hapus', 'danger');
+    return '<tr><td>' + cells.join('</td><td>') + '</td><td class="mg-actions">' + acts + '</td></tr>';
   }
 
   function renderUsers() {
     var web = state.tab === 'web';
     $('page-users').querySelectorAll('[data-tab]').forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.tab === state.tab)); });
-    var heads = web ? ['Nama', 'Kontak', 'Perusahaan', 'Telegram', 'Role', 'Status', 'Akses']
-      : ['Nama teknisi', 'NIK', 'Username', 'Telegram ID', 'Terdaftar', 'Status', 'Akses'];
-    var rows = web ? webRows() : techRows();
-    var pending = state.web.filter(function (u) { return u.status === 'pending_approval'; }).length;
-    $('mgCount').textContent = rows.length + ' user' + (web && pending ? ' · ' + pending + ' menunggu approval' : '');
+    var heads = (web ? ['Nama', 'Kontak', 'Perusahaan', 'Telegram', 'Role', 'Status'] : TECH_COLS).concat(web ? ['Akses'] : ['Action']);
+    // Halaman dipotong di sini supaya ribuan baris tidak digambar sekaligus.
+    var list = web ? webRows() : techList();
+    var pages = Math.max(1, Math.ceil(list.length / state.size));
+    state.page = Math.min(Math.max(1, state.page), pages);
+    var from = (state.page - 1) * state.size;
+    var rows = list.slice(from, from + state.size);
+    if (!web) rows = rows.map(techRow);
+    var pending = (web ? state.web : state.tech).filter(function (u) { return u.status === (web ? 'pending_approval' : 'pending'); }).length;
+    $('mgCount').textContent = list.length + ' user' + (pending ? ' · ' + pending + ' menunggu approval' : '');
     $('mgTable').innerHTML = '<thead><tr>' + heads.map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr></thead><tbody>' +
-      (rows.join('') || '<tr><td colspan="7" class="mg-muted">Tidak ada data.</td></tr>') + '</tbody>';
+      (rows.join('') || '<tr><td colspan="' + heads.length + '" class="mg-muted">Tidak ada data.</td></tr>') + '</tbody>';
+    $('mgPageInfo').textContent = list.length ? (from + 1) + '–' + (from + rows.length) + ' dari ' + list.length + ' · halaman ' + state.page + '/' + pages : '';
+    $('mgPrev').disabled = state.page <= 1;
+    $('mgNext').disabled = state.page >= pages;
   }
 
   function save(promise, okText) {
@@ -168,6 +203,11 @@
     }
     var t = state.tech.find(function (x) { return String(x.id) === id; });
     if (action === 'edit' || action === 'cancel') { state.editing = action === 'edit' ? id : null; return renderUsers(); }
+    if (action === 'approve' || action === 'reject') {
+      var ok = action === 'approve';
+      if (!confirm((ok ? 'Approve ' : 'Reject ') + (t.pending_nama || t.nama_teknisi) + ' (NIK ' + t.nik_teknisi + ')?')) return;
+      return save(rpc('admin_decide_technician', { p_id: t.id, p_approve: ok }), ok ? 'Teknisi disetujui.' : 'Pendaftaran ditolak.');
+    }
     if (action === 'delete') {
       if (!confirm('Hapus ' + t.nama_teknisi + '? Teknisi harus /REGISTER ulang untuk memakai bot.')) return;
       return save(rpc('admin_delete_technician', { p_id: t.id }), 'Teknisi dihapus.');
