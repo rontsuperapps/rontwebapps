@@ -47,21 +47,28 @@
   function tableCard(title, id) {
     return '<div class="mg-card"><h3>' + title + '</h3><div class="mg-scroll nt-dev"><table class="mg-table" id="' + id + '"></table></div></div>';
   }
-  function row(a, b, cls) { return '<div class="nt-grid ' + (cls || '') + '">' + a + b + '</div>'; }
 
   mgmt.addPage('newtactical', 'New Tactical', 'Progres tactical dari data import terakhir', load,
     '<p class="mg-message" id="ntMsg" role="status"></p>' +
     '<div class="nt-badges" id="ntBadges"></div>' +
-    row(chartCard('Complete + Close per hari', 'ntDaily', monthPicker('ntMonthA')),
-      '<div class="mg-card"><h3>Persentase per status</h3><div class="nt-donut"><div class="nt-chart"><canvas id="ntStatus"></canvas></div><div class="nt-legend" id="ntLegend"></div></div></div>') +
-    row(chartCard('Tren total Close + Complete per bulan', 'ntTrend'), monthlyCard('Bulanan Close + Complete', 'Done')) +
-    '<div class="mg-card"><h3>Perolehan Close + Complete per Service Area</h3><div class="nt-areas" id="ntAreas"></div></div>' +
-    row(chartCard('Tren total Kendala per bulan', 'ntKendalaTrend'), monthlyCard('Bulanan Kendala', 'Kendala')) +
-    row('<div class="mg-card"><h3>Perolehan Kendala per Service Area</h3><div class="nt-areas" id="ntKendalaAreas"></div></div>',
-      '<div class="mg-card"><h3>Kendala</h3><div class="nt-total" id="ntKendala">0</div><p class="mg-muted">10 keterangan terbanyak</p><div id="ntReasons"></div></div>') +
+    '<div class="nt-cols">' +
+      chartCard('Complete + Close per hari', 'ntDaily', monthPicker('ntMonthA')) +
+      '<div class="mg-card"><h3>Persentase per status</h3><div class="nt-donut"><div class="nt-chart"><canvas id="ntStatus"></canvas></div><div class="nt-legend" id="ntLegend"></div></div></div>' +
+      chartCard('Tren total Close + Complete per bulan', 'ntTrend') +
+      monthlyCard('Bulanan Close + Complete', 'Done') +
+      '<div class="mg-card"><h3>Perolehan Close + Complete per Service Area</h3><div class="nt-areas" id="ntAreas"></div></div>' +
+      chartCard('Tren total Kendala per bulan', 'ntKendalaTrend') +
+      monthlyCard('Bulanan Kendala', 'Kendala') +
+      '<div class="mg-card"><h3>Perolehan Kendala per Service Area</h3><div class="nt-areas" id="ntKendalaAreas"></div></div>' +
+      '<div class="mg-card"><h3>Kendala</h3><div class="nt-reasons"><div class="nt-total" id="ntKendala">0</div><p class="mg-muted">10 keterangan terbanyak</p><div id="ntReasons"></div></div></div>' +
+    '</div>' +
     '<h2 class="nt-divider"><span>Compare Tactical</span></h2>' +
-    row(chartCard('Complete + Close vs Complete config harian', 'ntCmpDaily', monthPicker('ntMonthB')), tableCard('Deviasi harian', 'ntDevDaily')) +
-    row(chartCard('Complete + Close vs Complete config bulanan', 'ntCmpMonthly'), tableCard('Deviasi bulanan', 'ntDevMonthly')));
+    '<div class="nt-cols">' +
+      chartCard('Complete + Close vs Complete config harian', 'ntCmpDaily', monthPicker('ntMonthB')) +
+      tableCard('Deviasi harian', 'ntDevDaily') +
+      chartCard('Complete + Close vs Complete config bulanan', 'ntCmpMonthly') +
+      '<div class="nt-full">' + tableCard('Deviasi bulanan', 'ntDevMonthly') + '</div>' +
+    '</div>');
 
   ['ntMonthA', 'ntMonthB'].forEach(function (id) {
     $(id).addEventListener('change', function () { month = this.value; renderDaily(); drawCharts(); });
