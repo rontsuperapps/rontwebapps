@@ -18,8 +18,6 @@
 .nt-reason{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;padding:4px 0;font-size:11px;color:var(--text-main)}
 .nt-reason span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nt-reason i{grid-column:1/-1;height:5px;border-radius:3px;background:var(--tsel-gradient)}
-#ntTable td{white-space:nowrap}
-#ntTable td.nt-note{white-space:normal;min-width:220px}
 @media(max-width:900px){.nt-grid,.nt-grid.nt-kendala{grid-template-columns:minmax(0,1fr)}.nt-donut{grid-template-columns:minmax(0,1fr)}}
 .nt-badges{grid-template-columns:repeat(7,minmax(0,1fr))}
 @media(max-width:900px){.nt-badges{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -36,3 +34,14 @@
 .nt-area div{height:8px;border-radius:4px;background:var(--table-th-bg)}
 .nt-area i{display:block;height:100%;border-radius:4px;background:var(--tsel-gradient)}
 .nt-area b{text-align:right;color:var(--text-title)}
+.nt-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.nt-month{width:110px;height:28px;margin:0;padding:0 8px;font-size:11.5px}
+.nt-areas{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.nt-divider{display:flex;align-items:center;gap:12px;margin:16px 0 10px;font-size:15px;color:var(--text-title)}
+.nt-divider::before,.nt-divider::after{content:'';flex:1;height:2px;background:var(--tsel-gradient);border-radius:2px}
+.nt-dev{max-height:214px;overflow-y:auto}
+.nt-dev th{position:sticky;top:0;z-index:1}
+.nt-dev td{white-space:nowrap}
+.nt-plus{color:#12A150;font-weight:700}
+.nt-minus{color:#EC1C24;font-weight:700}
+.nt-sum td{font-weight:800;position:sticky;bottom:0;background:var(--card-bg)}
