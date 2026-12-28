@@ -14,7 +14,7 @@
    localStorage -- bukan di service worker ini.
    =================================================================== */
 
-const SHELL_CACHE  = 'ront-shell-v23';
+const SHELL_CACHE  = 'ront-shell-v24';
 const RUNTIME_CACHE = 'ront-runtime-v1';
 
 // File yang WAJIB ada di app-shell. Path relatif terhadap lokasi sw.js
@@ -26,6 +26,8 @@ const SHELL_FILES = [
   './sb-bridge.js',
   './management.js',
   './management-data.js',
+  './new-tactical.js',
+  './new-tactical.css',
   './management.css',
   './manifest.json',
   './icons/telkomsel-icon.svg'
