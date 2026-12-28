@@ -45,3 +45,20 @@
 .nt-plus{color:#12A150;font-weight:700}
 .nt-minus{color:#EC1C24;font-weight:700}
 .nt-sum td{font-weight:800;position:sticky;bottom:0;background:var(--card-bg)}
+
+/* ===== Tiga kartu per baris ===== */
+.nt-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:8px}
+.nt-cols>.mg-card,.nt-full>.mg-card{margin:0;display:flex;flex-direction:column}
+.nt-full{grid-column:1/-1;min-width:0}
+.nt-cols h3{font-size:12px;line-height:1.35}
+.nt-cols .nt-head{min-height:28px}
+.nt-cols .nt-chart{height:214px}
+.nt-cols .nt-areas{display:block;height:214px;overflow-y:auto;padding-right:4px}
+.nt-cols .nt-area{grid-template-columns:92px minmax(0,1fr) 48px;height:22px}
+.nt-cols .nt-month-table{max-height:none;height:160px;overflow-y:auto}
+.nt-cols .nt-reasons{height:214px;overflow-y:auto;padding-right:4px}
+.nt-cols .nt-dev{height:214px;max-height:none}
+.nt-cols .nt-dev th,.nt-cols .nt-dev td{padding-left:6px;padding-right:6px}
+.nt-cols .nt-donut{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+@media(max-width:1199px){.nt-cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:767px){.nt-cols{grid-template-columns:minmax(0,1fr)}}
