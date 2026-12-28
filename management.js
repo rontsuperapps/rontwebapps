@@ -88,7 +88,7 @@
     }).catch(function (err) { message('mgUserMsg', 'Gagal memuat user: ' + err.message, true); });
   }
 
-  var STATUS_LABEL = { pending_telegram: 'Belum aktivasi', pending_approval: 'Menunggu approval', active: 'Aktif', rejected: 'Ditolak', suspended: 'Nonaktif' };
+  var STATUS_LABEL = { pending_telegram: 'Belum aktivasi', pending_approval: 'Menunggu approval', active: 'Aktif', rejected: 'Ditolak', suspended: 'Nonaktif', inactive: 'Belum register' };
   function chip(status) { return '<span class="mg-chip ' + esc(status) + '">' + esc(STATUS_LABEL[status] || status) + '</span>'; }
   function button(action, id, label, tone) {
     return '<button type="button" class="mg-btn ' + (tone || '') + '" data-action="' + action + '" data-id="' + esc(id) + '">' + label + '</button>';
