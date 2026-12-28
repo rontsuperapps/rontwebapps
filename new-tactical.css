@@ -62,3 +62,19 @@
 .nt-cols .nt-donut{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
 @media(max-width:1199px){.nt-cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:767px){.nt-cols{grid-template-columns:minmax(0,1fr)}}
+
+/* ===== Susunan baris: 2 | 3 | 3 | 1, lalu Compare 2 | 2 ===== */
+.nt-cols{grid-template-columns:repeat(6,minmax(0,1fr))}
+.nt-cols>*{grid-column:span 2}
+.nt-cols:not(.nt-compare)>*:nth-child(-n+2),.nt-cols.nt-compare>*{grid-column:span 3}
+.nt-cols:not(.nt-compare)>*:nth-child(9){grid-column:1/-1}
+.nt-cols:not(.nt-compare)>*:nth-child(9) .nt-reasons{height:auto;max-height:230px}
+.nt-cols:not(.nt-compare)>*:nth-child(9) #ntReasons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
+@media(max-width:1199px){
+  .nt-cols{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .nt-cols>*,.nt-cols:not(.nt-compare)>*:nth-child(-n+2),.nt-cols.nt-compare>*{grid-column:span 1}
+}
+@media(max-width:767px){
+  .nt-cols{grid-template-columns:minmax(0,1fr)}
+  .nt-cols:not(.nt-compare)>*:nth-child(9) #ntReasons{grid-template-columns:minmax(0,1fr)}
+}
