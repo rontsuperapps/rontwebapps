@@ -63,7 +63,7 @@
       '<div class="mg-card"><h3>Kendala</h3><div class="nt-reasons"><div class="nt-total" id="ntKendala">0</div><p class="mg-muted">10 keterangan terbanyak</p><div id="ntReasons"></div></div></div>' +
     '</div>' +
     '<h2 class="nt-divider"><span>Compare Tactical</span></h2>' +
-    '<div class="nt-cols">' +
+    '<div class="nt-cols nt-compare">' +
       chartCard('Complete + Close vs Complete config harian', 'ntCmpDaily', monthPicker('ntMonthB')) +
       tableCard('Deviasi harian', 'ntDevDaily') +
       chartCard('Complete + Close vs Complete config bulanan', 'ntCmpMonthly') +
