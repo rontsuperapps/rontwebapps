@@ -44,3 +44,7 @@
 .mg-pager .form-select{width:64px;height:28px;margin:0 0 0 4px;padding:0 6px;font-size:11.5px}
 .mg-btn:disabled{opacity:.45;cursor:default}
 #mgTable td{white-space:nowrap}
+.mg-upload{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:10px 0;font-size:11.5px}
+.mg-preview p{font-size:11.5px;margin-bottom:6px;color:var(--text-main)}
+.mg-preview .mg-chip{margin:0 2px 4px 0}
+#mgImport,#mgResend{padding:7px 16px}
