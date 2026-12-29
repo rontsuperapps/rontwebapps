@@ -134,8 +134,10 @@
     $('ntLoading').hidden = false;
     return mgmt.rpc('tactical_dashboard', filter).then(function (d) {
       if (current !== request) return; // hasil filter lama diabaikan
-      data = d;
       $('ntLoading').hidden = true;
+      // Fungsi database versi lama tidak mengirim daftar Service Area.
+      if (!d.area_list) return message('Database belum diperbarui: jalankan 017_new_tactical_filter.sql di Supabase SQL Editor, lalu klik Refresh Data.');
+      data = d;
       render();
     }).catch(function (err) {
       if (current !== request) return;
@@ -240,7 +242,7 @@
 
   function barChart(id, labels, sets, muted) {
     // Lebar minimum per batang: chart yang padat bisa digeser ke samping.
-    $(id).parentNode.style.minWidth = sets.length > 1 ? labels.length * 30 + 'px' : '0';
+    $(id).parentNode.style.minWidth = sets.length > 1 ? labels.length * 28 + 'px' : '0';
     return new Chart($(id), {
       type: 'bar',
       data: {
@@ -253,7 +255,7 @@
         plugins: { legend: { display: sets.length > 1, labels: { color: muted, boxWidth: 10, font: { size: 10 } } } },
         scales: {
           x: { grid: { display: false }, ticks: { color: muted, font: { size: 9.5 } } },
-          y: { beginAtZero: true, ticks: { color: muted, precision: 0, font: { size: 10 } } }
+          y: { beginAtZero: true, grace: '8%', ticks: { color: muted, precision: 0, font: { size: 10 } } }
         }
       }
     });
@@ -263,7 +265,7 @@
   var depth3d = {
     id: 'ntDepth',
     afterDatasetsDraw: function (chart) {
-      var ctx = chart.ctx, d = 4;
+      var ctx = chart.ctx, d = 4, labels = [];
       chart.data.datasets.forEach(function (set, i) {
         chart.getDatasetMeta(i).data.forEach(function (bar, index) {
           var b = bar.getProps(['x', 'y', 'base', 'width']);
@@ -281,24 +283,30 @@
             path(); ctx.globalAlpha = face[0]; ctx.fillStyle = face[1]; ctx.fill();
             ctx.restore();
           });
-          var value = set.data[index];
-          // Saat batang sangat rapat, angka tetap bisa dilihat lewat tooltip dan tabel.
-          ctx.save();
-          ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--text-title').trim() || '#14213D';
-          ctx.font = '700 10px "Plus Jakarta Sans", sans-serif';
-          // Bila tidak muat mendatar, angka ditulis tegak supaya tetap terbaca.
-          if (ctx.measureText(num(value)).width > b.width + 4) {
-            ctx.translate(b.x + d / 2, b.y - d - 3);
-            ctx.rotate(-Math.PI / 2);
-            ctx.textAlign = 'left';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(num(value), 0, 0);
-          } else {
-            ctx.fillText(num(value), b.x, b.y - d - 3);
-          }
-          ctx.restore();
+          labels.push({ x: b.x + d / 2, y: b.y - d - 3, text: num(set.data[index]), color: set.backgroundColor });
         });
       });
+
+      // Semua angka mendatar. Yang akan menumpuk dengan tetangganya digeser ke atas.
+      var placed = [];
+      var title = getComputedStyle(document.body).getPropertyValue('--text-title').trim() || '#14213D';
+      ctx.save();
+      ctx.font = '700 9.5px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'alphabetic';
+      labels.sort(function (a, b) { return a.x - b.x; }).forEach(function (label) {
+        var half = ctx.measureText(label.text).width / 2 + 1;
+        var clash = function () {
+          return placed.find(function (p) { return Math.abs(p.x - label.x) < p.half + half && Math.abs(p.y - label.y) < 10; });
+        };
+        var other;
+        while ((other = clash())) label.y = other.y - 10;
+        placed.push({ x: label.x, y: label.y, half: half });
+        // Pada chart pembanding, warna angka mengikuti warna batangnya.
+        ctx.fillStyle = chart.data.datasets.length > 1 ? label.color : title;
+        ctx.fillText(label.text, label.x, label.y);
+      });
+      ctx.restore();
     }
   };
 
