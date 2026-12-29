@@ -146,9 +146,9 @@ i[class*="fa-"]{
 html,body{ background: var(--bg-main); }
 body{ font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; background-color: var(--bg-main); color: var(--text-main); display: flex; height: 100vh; overflow: hidden; position: relative; }
 .pwa-offline-banner{
-  position: fixed; top: 0; left: 0; right: 0; z-index: 99999;
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 99999;
   display: none; align-items: center; justify-content: center; gap: 8px;
-  padding: 7px 12px; font-size: 12px; font-weight: 600;
+  padding: 7px 12px calc(7px + env(safe-area-inset-bottom, 0px)); font-size: 12px; font-weight: 600;
   background: var(--pending-color); color: #ffffff;
   text-align: center;
 }
@@ -842,6 +842,31 @@ button,input,select,textarea{font-family:inherit}
   <link rel="stylesheet" href="new-tactical.css">
 </head>
 <body data-theme="light">
+  <!-- Efek loading saat halaman dibuka -->
+  <div id="appLoader" role="status" aria-label="Memuat">
+    <div class="app-loader-ring"><img src="icons/icon-192.png" alt="" width="34" height="34"></div>
+    <span>Memuat Ront Web Apps...</span>
+  </div>
+  <style>
+    #appLoader{position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:var(--bg-main,#F7F8FA);color:var(--text-muted,#6b7280);font-size:12px;font-weight:600;transition:opacity .35s,visibility .35s}
+    #appLoader.done{opacity:0;visibility:hidden}
+    .app-loader-ring{position:relative;width:68px;height:68px;display:flex;align-items:center;justify-content:center}
+    .app-loader-ring::before{content:'';position:absolute;inset:0;border-radius:50%;border:4px solid rgba(236,28,36,.15);border-top-color:#EC1C24;border-right-color:#FF9900;animation:app-spin .9s linear infinite}
+    @keyframes app-spin{to{transform:rotate(360deg)}}
+    @media(prefers-reduced-motion:reduce){.app-loader-ring::before{animation-duration:3s}}
+  </style>
+  <script>
+    (function () {
+      var loader = document.getElementById('appLoader');
+      var done = function () { loader.classList.add('done'); };
+      // Hilang saat tabel Inbox terisi; paling lama 7 detik agar tidak menutupi aplikasi.
+      document.addEventListener('DOMContentLoaded', function () {
+        var rows = document.getElementById('ticket-rows-target');
+        if (rows) new MutationObserver(done).observe(rows, { childList: true });
+      });
+      setTimeout(done, 7000);
+    })();
+  </script>
 
   <!-- PWA — banner offline/data-cache, lihat CSS .pwa-offline-banner
        & script updatePwaOfflineBanner() di bagian bawah. -->
