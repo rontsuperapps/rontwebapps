@@ -88,7 +88,8 @@
 
   /* ---------- User ---------- */
   function loadUsers() {
-    return Promise.all([rpc('admin_web_users'), rpc('admin_technicians')]).then(function (res) {
+    // Helpdesk tidak boleh membaca user web, jadi tidak diminta di halaman Approval.
+    return Promise.all([state.approval ? [] : rpc('admin_web_users'), rpc('admin_technicians')]).then(function (res) {
       state.web = res[0] || [];
       state.tech = res[1] || [];
       renderUsers();
@@ -264,15 +265,26 @@
   /* ---------- Sambungan ke navigasi yang sudah ada ---------- */
   var PAGES = {
     users: ['User', 'Kelola akun, role, approval, dan akses pengguna', loadUsers],
+    approval: ['Approval Teknisi', 'Approval dan kelola akses teknisi Bot Telegram', loadUsers, 'users'],
     traffic: ['Traffic', 'Pantau dan kendalikan traffic API', loadTraffic]
   };
   var originalSwitch = window.switchPage;
   window.switchPage = function (name) {
     var page = PAGES[name];
     if (!page) return originalSwitch(name);
+    // Halaman Approval memakai kerangka halaman User tanpa tab Helpdesk/Guest.
+    if (name === 'users' || name === 'approval') {
+      state.approval = name === 'approval';
+      state.tab = state.approval ? 'tech' : 'web';
+      state.editing = null; state.page = 1; state.query = '';
+      $('mgSearch').value = '';
+      $('page-users').querySelector('.mg-tabs').hidden = state.approval;
+      message('mgUserMsg', '');
+      $('mgTable').innerHTML = '';
+    }
     currentActivePage = name;
     document.querySelectorAll('.page-section').forEach(function (s) { s.classList.remove('active-page'); });
-    $('page-' + name).classList.add('active-page');
+    $('page-' + (page[3] || name)).classList.add('active-page');
     syncSidebarActiveState('nav-' + name);
     $('pageTitle').innerText = page[0];
     $('pageSubtitle').innerText = page[1];
@@ -290,6 +302,9 @@
   };
 
   mount();
+  // Inbox > Approval: tampilan yang sama dengan tab Technician.
+  $('nav-config').insertAdjacentHTML('afterend', sub('nav-approval', 'approval', 'Approval'));
+  $('nav-approval').hidden = true;
   // Dipakai halaman Management tambahan (management-data.js).
   window.RontMgmt = {
     rpc: rpc,
@@ -300,6 +315,10 @@
   };
   window.RontSB.getMyProfile().then(function (p) {
     var admin = p.status === 'active' && /^(admin|administrator)$/i.test(p.role);
-    $('mgGroup').hidden = !admin;
+    var staff = admin || (p.status === 'active' && /^helpdesk$/i.test(p.role));
+    $('mgGroup').hidden = !staff;       // Data
+    $('nav-approval').hidden = !staff;
+    $('nav-users').hidden = !admin;
+    $('nav-traffic').hidden = !admin;
   }).catch(function (err) { console.warn('Menu Management tidak dimuat:', err.message); });
 })();
