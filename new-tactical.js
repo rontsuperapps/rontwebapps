@@ -9,6 +9,40 @@
   var num = function (n) { return Number(n || 0).toLocaleString('id-ID'); };
   var charts = {}, data = null;
   var month = ''; // bulan yang dipilih untuk grafik harian
+  var filter = {}; // parameter yang sedang diterapkan
+  var request = 0;
+  var MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+  var thisYear = Number(new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date()).slice(0, 4));
+
+  function field(label, control) { return '<label class="nt-field"><span>' + label + '</span>' + control + '</label>'; }
+  function optionList(first, list) {
+    return '<option value="">' + first + '</option>' + list.map(function (v) { return '<option value="' + esc(v[0]) + '">' + esc(v[1]) + '</option>'; }).join('');
+  }
+  var filterBar = '<div class="mg-card nt-filter">' +
+    field('Dari tanggal', '<input type="date" id="ntFrom" class="form-select">') +
+    field('Sampai tanggal', '<input type="date" id="ntTo" class="form-select">') +
+    field('Bulan', '<select id="ntFMonth" class="form-select">' + optionList('Semua', MONTHS.map(function (m, i) { return [i + 1, m]; })) + '</select>') +
+    field('Tahun', '<select id="ntFYear" class="form-select">' + optionList('Semua', [0, 1, 2, 3].map(function (i) { return [thisYear - i, thisYear - i]; })) + '</select>') +
+    field('Service Area', '<select id="ntFArea" class="form-select">' + optionList('Semua', []) + '</select>') +
+    '<button type="button" class="mg-btn ok" id="ntApply">Terapkan</button><button type="button" class="mg-btn" id="ntReset">Reset</button>' +
+  '</div>';
+
+  // Rentang tanggal didahulukan; bila kosong, dipakai bulan/tahun.
+  function readFilter() {
+    var params = {};
+    var from = $('ntFrom').value, to = $('ntTo').value;
+    var m = Number($('ntFMonth').value), y = Number($('ntFYear').value);
+    if (!from && !to && (m || y)) {
+      var year = y || thisYear;
+      var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+      from = year + '-' + pad(m || 1) + '-01';
+      to = year + '-' + pad(m || 12) + '-' + pad(new Date(year, m || 12, 0).getDate());
+    }
+    if (from) params.p_from = from;
+    if (to) params.p_to = to;
+    if ($('ntFArea').value) params.p_area = $('ntFArea').value;
+    return params;
+  }
   // Urutan tampil tetap; variasi penulisan status digabung ke nama yang sama.
   var GROUPS = [
     ['OPEN', /^OPEN$/, '#FF9900'], ['ASSIGN', /^ASSIGN(ED)?$/, '#6A3FC4'], ['KENDALA', /^KENDALA/, '#EC1C24'],
@@ -36,7 +70,7 @@
   anchor.insertAdjacentHTML('afterend',
     '<a class="sub-nav-item" id="nav-newtactical" onclick="switchPage(\'newtactical\')"><span class="nav-icon-bullet"></span> New Tactical</a>');
   function chartCard(title, canvas, extra) {
-    return '<div class="mg-card"><div class="nt-head"><h3>' + title + '</h3>' + (extra || '') + '</div><div class="nt-chart"><canvas id="' + canvas + '"></canvas></div></div>';
+    return '<div class="mg-card"><div class="nt-head"><h3>' + title + '</h3>' + (extra || '') + '</div><div class="nt-scroll"><div class="nt-chart"><canvas id="' + canvas + '"></canvas></div></div></div>';
   }
   function monthPicker(id) {
     return '<select class="form-select nt-month" id="' + id + '" aria-label="Pilih bulan"></select>';
@@ -50,16 +84,17 @@
 
   mgmt.addPage('newtactical', 'New Tactical', 'Progres tactical dari data import terakhir', load,
     '<p class="mg-message" id="ntMsg" role="status"></p>' +
-    '<div class="nt-badges" id="ntBadges"></div>' +
+    '<div class="nt-badges" id="ntBadges"></div>' + filterBar +
+    '<div class="nt-loading" id="ntLoading" hidden><i></i><span>Memuat data...</span></div>' +
     '<div class="nt-cols">' +
       chartCard('Complete + Close per hari', 'ntDaily', monthPicker('ntMonthA')) +
       '<div class="mg-card"><h3>Persentase per status</h3><div class="nt-donut"><div class="nt-chart"><canvas id="ntStatus"></canvas></div><div class="nt-legend" id="ntLegend"></div></div></div>' +
       chartCard('Tren total Close + Complete per bulan', 'ntTrend') +
-      monthlyCard('Bulanan Close + Complete', 'Done') +
       '<div class="mg-card"><h3>Perolehan Close + Complete per Service Area</h3><div class="nt-areas" id="ntAreas"></div></div>' +
+      monthlyCard('Bulanan Close + Complete', 'Done') +
       chartCard('Tren total Kendala per bulan', 'ntKendalaTrend') +
-      monthlyCard('Bulanan Kendala', 'Kendala') +
       '<div class="mg-card"><h3>Perolehan Kendala per Service Area</h3><div class="nt-areas" id="ntKendalaAreas"></div></div>' +
+      monthlyCard('Bulanan Kendala', 'Kendala') +
       '<div class="mg-card"><h3>Kendala</h3><div class="nt-reasons"><div class="nt-total" id="ntKendala">0</div><p class="mg-muted">10 keterangan terbanyak</p><div id="ntReasons"></div></div></div>' +
     '</div>' +
     '<h2 class="nt-divider"><span>Compare Tactical</span></h2>' +
@@ -80,12 +115,33 @@
   /* ---------- Data ---------- */
   function message(text) { $('ntMsg').textContent = text || ''; $('ntMsg').className = 'mg-message error'; }
 
+  $('ntApply').addEventListener('click', function () {
+    var next = readFilter();
+    if (next.p_from && next.p_to && next.p_from > next.p_to) return message('Tanggal awal tidak boleh setelah tanggal akhir.');
+    filter = next; month = ''; load();
+  });
+  $('ntReset').addEventListener('click', function () {
+    ['ntFrom', 'ntTo', 'ntFMonth', 'ntFYear', 'ntFArea'].forEach(function (id) { $(id).value = ''; });
+    filter = {}; month = ''; load();
+  });
+  // Memilih rentang tanggal mengosongkan bulan/tahun, dan sebaliknya.
+  ['ntFrom', 'ntTo'].forEach(function (id) { $(id).addEventListener('change', function () { $('ntFMonth').value = $('ntFYear').value = ''; }); });
+  ['ntFMonth', 'ntFYear'].forEach(function (id) { $(id).addEventListener('change', function () { $('ntFrom').value = $('ntTo').value = ''; }); });
+
   function load() {
     message('');
-    return mgmt.rpc('tactical_dashboard').then(function (d) {
+    var current = ++request;
+    $('ntLoading').hidden = false;
+    return mgmt.rpc('tactical_dashboard', filter).then(function (d) {
+      if (current !== request) return; // hasil filter lama diabaikan
       data = d;
+      $('ntLoading').hidden = true;
       render();
-    }).catch(function (err) { message('Gagal memuat New Tactical: ' + err.message); });
+    }).catch(function (err) {
+      if (current !== request) return;
+      $('ntLoading').hidden = true;
+      message('Gagal memuat New Tactical: ' + err.message);
+    });
   }
 
   function badge(label, value, main) {
@@ -110,6 +166,9 @@
     var list = grouped(data.statuses);
     $('ntBadges').innerHTML = list.map(function (s) { return badge(s.status, s.count); }).join('') + badge('TOTAL', data.total, true);
 
+    var selected = $('ntFArea').value;
+    $('ntFArea').innerHTML = optionList('Semua', data.area_list.map(function (a) { return [a, a]; }));
+    $('ntFArea').value = selected;
     var months = monthly();
     if (!months.some(function (m) { return m.month === month; })) month = months[months.length - 1].month;
     var options = months.slice().reverse().map(function (m) { return '<option value="' + m.month + '">' + esc(monthName(m.month)) + '</option>'; }).join('');
@@ -133,12 +192,14 @@
   // lowerIsBetter: kenaikan kendala diberi warna merah.
   function renderSummary(key, months, field, lowerIsBetter) {
     var current = months[months.length - 1][field];
-    var previous = months.length > 1 ? months[months.length - 2][field] : 0;
-    var diff = current - previous;
+    // Rentang satu bulan tidak punya pembanding di dalam data terfilter.
+    var previous = months.length > 1 ? months[months.length - 2][field] : null;
+    var diff = previous === null ? 0 : current - previous;
+    var filtered = Boolean(filter.p_from || filter.p_to);
     var tone = diff === 0 ? '' : (diff > 0) !== lowerIsBetter ? 'up' : 'down';
-    $('ntSum' + key).innerHTML = '<div><small>Bulan ini</small><b>' + num(current) + '</b></div>' +
-      '<div><small>Bulan lalu</small><b>' + num(previous) + '</b></div>' +
-      '<div><small>Selisih</small><b class="' + tone + '">' + (diff > 0 ? '+' : '') + num(diff) + '</b></div>';
+    $('ntSum' + key).innerHTML = '<div><small>' + (filtered ? 'Bulan terakhir' : 'Bulan ini') + '</small><b>' + num(current) + '</b></div>' +
+      '<div><small>' + (filtered ? 'Sebelumnya' : 'Bulan lalu') + '</small><b>' + (previous === null ? '-' : num(previous)) + '</b></div>' +
+      '<div><small>Selisih</small><b class="' + tone + '">' + (previous === null ? '-' : (diff > 0 ? '+' : '') + num(diff)) + '</b></div>';
     $('ntTable' + key).innerHTML = '<thead><tr><th>Bulan</th><th>Total</th></tr></thead><tbody>' +
       months.slice().reverse().map(function (m) { return '<tr><td>' + esc(monthName(m.month)) + '</td><td><b>' + num(m[field]) + '</b></td></tr>'; }).join('') + '</tbody>';
   }
@@ -178,6 +239,8 @@
   }
 
   function barChart(id, labels, sets, muted) {
+    // Lebar minimum per batang: chart yang padat bisa digeser ke samping.
+    $(id).parentNode.style.minWidth = sets.length > 1 ? labels.length * 30 + 'px' : '0';
     return new Chart($(id), {
       type: 'bar',
       data: {
@@ -186,7 +249,7 @@
       },
       plugins: [depth3d],
       options: {
-        responsive: true, maintainAspectRatio: false, layout: { padding: { top: 16, right: 6 } },
+        responsive: true, maintainAspectRatio: false, layout: { padding: { top: 34, right: 6 } },
         plugins: { legend: { display: sets.length > 1, labels: { color: muted, boxWidth: 10, font: { size: 10 } } } },
         scales: {
           x: { grid: { display: false }, ticks: { color: muted, font: { size: 9.5 } } },
@@ -223,10 +286,16 @@
           ctx.save();
           ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--text-title').trim() || '#14213D';
           ctx.font = '700 10px "Plus Jakarta Sans", sans-serif';
-          // Angka yang tidak muat disembunyikan; tetap ada di tooltip dan tabel.
-          if (ctx.measureText(num(value)).width > b.width + (chart.data.datasets.length > 1 ? 2 : 12)) { ctx.restore(); return; }
-          ctx.textAlign = 'center';
-          ctx.fillText(num(value), b.x, b.y - d - 3);
+          // Bila tidak muat mendatar, angka ditulis tegak supaya tetap terbaca.
+          if (ctx.measureText(num(value)).width > b.width + 4) {
+            ctx.translate(b.x + d / 2, b.y - d - 3);
+            ctx.rotate(-Math.PI / 2);
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(num(value), 0, 0);
+          } else {
+            ctx.fillText(num(value), b.x, b.y - d - 3);
+          }
           ctx.restore();
         });
       });
