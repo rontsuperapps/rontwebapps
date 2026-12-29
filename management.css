@@ -54,3 +54,9 @@
 .mg-import-grid .mg-btn{margin-bottom:4px}
 @media(max-width:900px){.mg-import-grid{grid-template-columns:minmax(0,1fr)}}
 .sub-nav-item[hidden],.mg-tabs[hidden]{display:none!important}
+.stock-wrap{margin-top:8px}.stock-wrap table{min-width:1100px}
+/* header dua baris tidak ditempel, agar tidak menutupi baris pertama */
+#page-stockont .stock-wrap thead th{position:static}
+#page-stockont .pivot-total-row td{font-weight:800;color:var(--text-title);background:var(--table-th-bg)}
+#page-stockont .pivot-total-row td:not(:first-child){font-weight:800}
+#page-stockont .stock-wrap td:first-child{white-space:nowrap}
