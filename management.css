@@ -53,3 +53,4 @@
 .mg-import-grid input[type=file]{max-width:100%}
 .mg-import-grid .mg-btn{margin-bottom:4px}
 @media(max-width:900px){.mg-import-grid{grid-template-columns:minmax(0,1fr)}}
+.sub-nav-item[hidden],.mg-tabs[hidden]{display:none!important}
