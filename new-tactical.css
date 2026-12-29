@@ -94,11 +94,18 @@
 /* Chart diperlebar, tabel bulanan dan deviasi dipersempit */
 @media(min-width:1200px){
   #page-newtactical .nt-cols{grid-template-columns:repeat(12,minmax(0,1fr))}
-  #page-newtactical .nt-cols:not(.nt-compare)>*:nth-child(-n+2){grid-column:span 6}
-  #page-newtactical .nt-cols:not(.nt-compare)>*:nth-child(3),#page-newtactical .nt-cols:not(.nt-compare)>*:nth-child(6){grid-column:span 6}
-  #page-newtactical .nt-cols:not(.nt-compare)>*:nth-child(4),#page-newtactical .nt-cols:not(.nt-compare)>*:nth-child(7){grid-column:span 4}
-  #page-newtactical .nt-cols:not(.nt-compare)>*:nth-child(5),#page-newtactical .nt-cols:not(.nt-compare)>*:nth-child(8){grid-column:span 2}
+  /* baris 1: harian | persentase | bulanan C+C | bulanan kendala */
+  #page-newtactical .nt-cols:not(.nt-compare)>*:nth-child(1){grid-column:span 5}
+  #page-newtactical .nt-cols:not(.nt-compare)>*:nth-child(2){grid-column:span 3}
+  #page-newtactical .nt-cols:not(.nt-compare)>*:nth-child(3),#page-newtactical .nt-cols:not(.nt-compare)>*:nth-child(4){grid-column:span 2}
+  /* baris 2 dan 3: tren | service area */
+  #page-newtactical .nt-cols:not(.nt-compare)>*:nth-child(5),#page-newtactical .nt-cols:not(.nt-compare)>*:nth-child(7){grid-column:span 8}
+  #page-newtactical .nt-cols:not(.nt-compare)>*:nth-child(6),#page-newtactical .nt-cols:not(.nt-compare)>*:nth-child(8){grid-column:span 4}
   #page-newtactical .nt-cols:not(.nt-compare)>*:nth-child(9){grid-column:1/-1}
+  /* donut dan legenda ditumpuk di kartu yang sempit */
+  #page-newtactical .nt-donut{grid-template-columns:minmax(0,1fr);gap:4px}
+  #page-newtactical .nt-donut .nt-chart{height:128px}
+  #page-newtactical .nt-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;max-height:82px}
   #page-newtactical .nt-cols.nt-compare>*:nth-child(odd){grid-column:span 8}
   #page-newtactical .nt-cols.nt-compare>*:nth-child(even){grid-column:span 4}
   #page-newtactical .nt-area{grid-template-columns:86px minmax(0,1fr) 44px}
