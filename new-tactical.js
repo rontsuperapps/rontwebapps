@@ -89,12 +89,12 @@
     '<div class="nt-cols">' +
       chartCard('Complete + Close per hari', 'ntDaily', monthPicker('ntMonthA')) +
       '<div class="mg-card"><h3>Persentase per status</h3><div class="nt-donut"><div class="nt-chart"><canvas id="ntStatus"></canvas></div><div class="nt-legend" id="ntLegend"></div></div></div>' +
+      monthlyCard('Bulanan Close + Complete', 'Done') +
+      monthlyCard('Bulanan Kendala', 'Kendala') +
       chartCard('Tren total Close + Complete per bulan', 'ntTrend') +
       '<div class="mg-card"><h3>Perolehan Close + Complete per Service Area</h3><div class="nt-areas" id="ntAreas"></div></div>' +
-      monthlyCard('Bulanan Close + Complete', 'Done') +
       chartCard('Tren total Kendala per bulan', 'ntKendalaTrend') +
       '<div class="mg-card"><h3>Perolehan Kendala per Service Area</h3><div class="nt-areas" id="ntKendalaAreas"></div></div>' +
-      monthlyCard('Bulanan Kendala', 'Kendala') +
       '<div class="mg-card"><h3>Kendala</h3><div class="nt-reasons"><div class="nt-total" id="ntKendala">0</div><p class="mg-muted">10 keterangan terbanyak</p><div id="ntReasons"></div></div></div>' +
     '</div>' +
     '<h2 class="nt-divider"><span>Compare Tactical</span></h2>' +
