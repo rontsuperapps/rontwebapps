@@ -90,3 +90,20 @@
 .nt-loading i{width:18px;height:18px;border-radius:50%;border:3px solid rgba(236,28,36,.2);border-top-color:#EC1C24;animation:nt-spin .8s linear infinite}
 @keyframes nt-spin{to{transform:rotate(360deg)}}
 @media(max-width:767px){.nt-field{flex:1 1 45%}.nt-field .form-select{width:100%;font-size:16px;height:36px}}
+
+/* Chart diperlebar, tabel bulanan dan deviasi dipersempit */
+@media(min-width:1200px){
+  #page-newtactical .nt-cols{grid-template-columns:repeat(12,minmax(0,1fr))}
+  #page-newtactical .nt-cols:not(.nt-compare)>*:nth-child(-n+2){grid-column:span 6}
+  #page-newtactical .nt-cols:not(.nt-compare)>*:nth-child(3),#page-newtactical .nt-cols:not(.nt-compare)>*:nth-child(6){grid-column:span 6}
+  #page-newtactical .nt-cols:not(.nt-compare)>*:nth-child(4),#page-newtactical .nt-cols:not(.nt-compare)>*:nth-child(7){grid-column:span 4}
+  #page-newtactical .nt-cols:not(.nt-compare)>*:nth-child(5),#page-newtactical .nt-cols:not(.nt-compare)>*:nth-child(8){grid-column:span 2}
+  #page-newtactical .nt-cols:not(.nt-compare)>*:nth-child(9){grid-column:1/-1}
+  #page-newtactical .nt-cols.nt-compare>*:nth-child(odd){grid-column:span 8}
+  #page-newtactical .nt-cols.nt-compare>*:nth-child(even){grid-column:span 4}
+  #page-newtactical .nt-area{grid-template-columns:86px minmax(0,1fr) 44px}
+  #page-newtactical .nt-month-sum b{font-size:14px}
+  #page-newtactical .nt-month-table td,#page-newtactical .nt-month-table th{padding-left:6px;padding-right:6px}
+  #page-newtactical .nt-dev td,#page-newtactical .nt-dev th{padding-left:4px;padding-right:4px;font-size:10.5px}
+  #page-newtactical .nt-dev th{font-size:9px;white-space:normal;line-height:1.2}
+}
