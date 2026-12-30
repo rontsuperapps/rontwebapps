@@ -60,3 +60,23 @@
 #page-stockont .pivot-total-row td{font-weight:800;color:var(--text-title);background:var(--table-th-bg)}
 #page-stockont .pivot-total-row td:not(:first-child){font-weight:800}
 #page-stockont .stock-wrap td:first-child{white-space:nowrap}
+/* Stock ONT: tiga kartu di bawah tabel utama */
+.stock-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:stretch}
+.stock-cards .mg-card{margin:0}
+#stockMerkWrap table{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:8px}
+#stockMerkWrap th{font-size:10px;text-align:left;padding:7px 6px;background:var(--table-th-bg);color:var(--text-title)}
+#stockMerkWrap td{padding:7px 6px;border-bottom:1px solid var(--border-color);color:var(--text-main);white-space:nowrap}
+#stockMerkWrap .pivot-total-row td{font-weight:800;color:var(--text-title)}
+#stockMerkWrap .pivot-total-row td:last-child{color:#EC1C24!important}
+.stock-pie{display:flex;align-items:center;gap:14px;margin-top:8px}
+.stock-pie-chart{position:relative;width:45%;height:190px;min-width:0}
+.stock-legend{flex:1;font-size:11.5px}
+.stock-legend div{display:flex;align-items:center;gap:6px;padding:3px 0;color:var(--text-main)}
+.stock-legend i{width:8px;height:8px;border-radius:50%;flex:none}
+.stock-legend span{flex:1}
+.stock-opname-wrap{max-height:260px;overflow:auto;margin-top:8px}
+.stock-opname td{white-space:nowrap}
+.stock-opname td small{display:inline!important;margin-left:4px}
+.stock-opname th{position:sticky;top:0}
+.stock-opname .pivot-total-row td{font-weight:800;color:var(--text-title);background:var(--table-th-bg);position:sticky;bottom:0}
+@media(max-width:1199px){.stock-cards{grid-template-columns:minmax(0,1fr)}}
