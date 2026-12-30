@@ -291,16 +291,6 @@
     toggleMobileSidebar(false);
     page[2]();
   };
-  var originalRefresh = window.forceRefreshData;
-  window.forceRefreshData = function () {
-    var page = PAGES[currentActivePage];
-    if (!page) return originalRefresh.apply(this, arguments);
-    page[2]().then(function () {
-      var btn = document.querySelector('.btn-refresh');
-      if (btn) btn.innerHTML = '<i class="fa-solid fa-rotate"></i> Refresh Data';
-    });
-  };
-
   mount();
   // Inbox > Approval: tampilan yang sama dengan tab Technician.
   $('nav-config').insertAdjacentHTML('afterend', sub('nav-approval', 'approval', 'Approval'));
