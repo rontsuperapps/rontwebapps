@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var mgmt = window.RontMgmt;
-  var anchor = document.getElementById('nav-warehouse');
+  var anchor = document.getElementById('menu-service-area');
   if (!mgmt || !anchor) return;
   var $ = function (id) { return document.getElementById(id); };
 
@@ -18,7 +18,7 @@
     return row;
   }
 
-  // Aturan sama dengan tabel Stock New ONT di menu Warehouse.
+  // JAGIR dibagi dua dengan MANYAR.
   function pivot(data) {
     var byArea = {}, grand = emptyRow('GRAND TOTAL'), skipped = {};
     AREAS.forEach(function (a) { byArea[a] = emptyRow('SERVICE AREA ' + a); });
@@ -127,7 +127,7 @@
     });
   }
 
-  anchor.insertAdjacentHTML('afterend',
+  anchor.insertAdjacentHTML('beforeend',
     '<a class="sub-nav-item" id="nav-stockont" onclick="switchPage(\'stockont\')"><span class="nav-icon-bullet"></span> Stock ONT</a>');
   mgmt.addPage('stockont', 'Stock ONT', 'Stok ONT baru per Service Area, merk, dan jenis produk', load,
     '<div class="mg-card"><h3><i class="fa-solid fa-clipboard-list"></i> Stock New ONT</h3>' +
