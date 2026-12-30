@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var mgmt = window.RontMgmt;
-  var anchor = document.getElementById('nav-tactical');
+  var anchor = document.getElementById('menu-dashboard');
   if (!mgmt || !anchor) return;
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (v) { return escapeHtml(v); };
@@ -67,7 +67,7 @@
   }
 
   /* ---------- Menu dan kerangka halaman ---------- */
-  anchor.insertAdjacentHTML('afterend',
+  anchor.insertAdjacentHTML('afterbegin',
     '<a class="sub-nav-item" id="nav-newtactical" onclick="switchPage(\'newtactical\')"><span class="nav-icon-bullet"></span> New Tactical</a>');
   function chartCard(title, canvas, extra) {
     return '<div class="mg-card chart-box"><div class="nt-head"><h3><i class="fa-solid fa-chart-simple"></i> ' + title + '</h3>' + (extra || '') + '</div><div class="nt-scroll"><div class="nt-chart"><canvas id="' + canvas + '"></canvas></div></div></div>';
@@ -135,7 +135,7 @@
       if (current !== request) return; // hasil filter lama diabaikan
       skeleton(false);
       // Fungsi database versi lama tidak mengirim daftar Service Area.
-      if (!d.area_list) return message('Database belum diperbarui: jalankan 017_new_tactical_filter.sql di Supabase SQL Editor, lalu klik Refresh Data.');
+      if (!d.area_list) return message('Database belum diperbarui: jalankan 017_new_tactical_filter.sql di Supabase SQL Editor, lalu muat ulang halaman.');
       data = d;
       render();
     }).catch(function (err) {
