@@ -114,3 +114,51 @@
   #page-newtactical .nt-dev td,#page-newtactical .nt-dev th{padding-left:4px;padding-right:4px;font-size:10.5px}
   #page-newtactical .nt-dev th{font-size:9px;white-space:normal;line-height:1.2}
 }
+
+/* ===== Compact, sama dengan Inbox Config ===== */
+#page-newtactical .inbox-dashboard.nt-badges{grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-bottom:8px}
+#page-newtactical .inbox-card.cancel::before{background-color:#fff;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23EC1C24%27%20stroke-width%3D%272.2%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%279%27/%3E%3Cpath%20d%3D%27m9%209%206%206M15%209l-6%206%27/%3E%3C/svg%3E")}
+#page-newtactical .inbox-card.closed::before{background-color:#fff;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23EC1C24%27%20stroke-width%3D%272.2%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%275%27%20y%3D%2711%27%20width%3D%2714%27%20height%3D%279%27%20rx%3D%272%27/%3E%3Cpath%20d%3D%27M8%2011V8a4%204%200%200%201%208%200v3%27/%3E%3C/svg%3E")}
+#page-newtactical .inbox-card::before{content:'';background-repeat:no-repeat;background-position:center}
+#page-newtactical .nt-cols,#page-newtactical .nt-cols>*{gap:8px}
+#page-newtactical .nt-cols>*{gap:0}
+#page-newtactical .nt-cols h3 i{color:var(--tsel-red)}
+#page-newtactical .nt-cols .nt-chart{height:138px}
+#page-newtactical .nt-cols .nt-areas,#page-newtactical .nt-cols .nt-reasons{height:138px}
+#page-newtactical .nt-cols .nt-dev{height:138px}
+#page-newtactical .nt-cols .nt-month-table{height:96px}
+#page-newtactical .nt-cols .nt-head{min-height:24px}
+#page-newtactical .nt-month{height:24px;font-size:11px}
+#page-newtactical .nt-area{height:19px;font-size:10.5px}
+#page-newtactical .nt-area div{height:7px}
+#page-newtactical .nt-donut{display:flex;align-items:center;gap:8px}
+#page-newtactical .nt-donut .nt-chart{height:124px;width:124px;flex:none}
+#page-newtactical .nt-donut canvas{max-width:124px;max-height:124px}
+#page-newtactical .nt-legend{display:block;flex:1;min-width:0;max-height:130px;font-size:10px}
+#page-newtactical .nt-legend div{padding:1px 0;gap:4px}
+#page-newtactical .nt-month-sum{margin:2px 0}
+#page-newtactical .nt-total{font-size:22px}
+#page-newtactical .mg-table th{font-size:10px;padding-top:5px;padding-bottom:5px}
+#page-newtactical .mg-table td{font-size:11px;padding-top:3px;padding-bottom:3px}
+#page-newtactical .nt-filter{padding:7px 12px}
+#page-newtactical .nt-divider{margin:8px 0;font-size:13px}
+#page-newtactical .nt-reason{padding:2px 0;font-size:10.5px}
+#page-newtactical .nt-reason i{height:4px}
+@media(max-width:1199px){#page-newtactical .inbox-dashboard.nt-badges{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:520px){#page-newtactical .inbox-dashboard.nt-badges{grid-template-columns:repeat(2,minmax(0,1fr))}#page-newtactical .inbox-card.total{grid-column:1/-1}}
+
+/* ===== Skeleton saat memuat ===== */
+#page-newtactical.is-loading .inbox-card,#page-newtactical.is-loading .nt-cols .mg-card{position:relative;overflow:hidden;pointer-events:none}
+#page-newtactical.is-loading .inbox-card::after,#page-newtactical.is-loading .nt-cols .mg-card::after{
+  content:'';position:absolute;inset:0;z-index:5;background-color:var(--card-bg);
+  background-image:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%),
+    linear-gradient(var(--sk),var(--sk)),linear-gradient(var(--sk),var(--sk));
+  background-repeat:no-repeat;background-size:220px 100%,45% 10px,calc(100% - 24px) calc(100% - 38px);
+  background-position:-220px 0,12px 10px,12px 30px;animation:nt-shimmer 1.2s linear infinite;--sk:rgba(128,138,157,.16)}
+#page-newtactical.is-loading .inbox-card::after{border-radius:10px;border:1px solid var(--border-color);
+  background-size:120px 100%,55% 8px,35% 18px;background-position:-120px 0,12px 11px,12px 27px}
+@keyframes nt-shimmer{to{background-position-x:calc(100% + 220px),12px,12px}}
+[data-theme="dark"] #page-newtactical.is-loading .mg-card::after,[data-theme="dark"] #page-newtactical.is-loading .inbox-card::after{
+  background-image:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.07) 50%,transparent 70%),linear-gradient(var(--sk),var(--sk)),linear-gradient(var(--sk),var(--sk))}
+@media(prefers-reduced-motion:reduce){#page-newtactical.is-loading *::after{animation:none}}
+#page-newtactical .nt-cols .nt-month-table{height:auto;flex:1 1 0;min-height:110px}
