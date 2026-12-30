@@ -91,15 +91,13 @@
     var statuses = Object.keys(totals).sort(function (a, b) { return rank(a) - rank(b) || a.localeCompare(b); });
     if (!grand) { $('stockOpnameWrap').innerHTML = '<p class="mg-muted">Tidak ada data.</p>'; return; }
 
-    // Persentase status dihitung terhadap total baris WH itu sendiri.
+    // Persentase = UPDATED dibanding total baris.
     var cells = function (row) {
-      return statuses.map(function (s) {
-        var v = row.by[s] || 0;
-        return '<td>' + num(v) + '<small>' + percent(v, row.total) + '%</small></td>';
-      }).join('') + '<td><b>' + num(row.total) + '</b></td>';
+      return statuses.map(function (st) { return '<td>' + num(row.by[st] || 0) + '</td>'; }).join('') +
+        '<td><b>' + num(row.total) + '</b></td><td><b>' + percent(row.by.UPDATED || 0, row.total) + '%</b></td>';
     };
     $('stockOpnameWrap').innerHTML = '<table class="mg-table stock-opname"><thead><tr><th>WH SO INV</th>' +
-      statuses.map(function (s) { return '<th>' + escapeHtml(s) + '</th>'; }).join('') + '<th>TOTAL</th></tr></thead><tbody>' +
+      statuses.map(function (st) { return '<th>' + escapeHtml(st) + '</th>'; }).join('') + '<th>TOTAL</th><th>% UPDATED</th></tr></thead><tbody>' +
       Object.keys(table).sort().map(function (wh) { return '<tr><td>' + escapeHtml(wh) + '</td>' + cells(table[wh]) + '</tr>'; }).join('') +
       '<tr class="pivot-total-row"><td>TOTAL</td>' + cells({ by: totals, total: grand }) + '</tr></tbody></table>';
   }
