@@ -70,32 +70,31 @@
   anchor.insertAdjacentHTML('afterend',
     '<a class="sub-nav-item" id="nav-newtactical" onclick="switchPage(\'newtactical\')"><span class="nav-icon-bullet"></span> New Tactical</a>');
   function chartCard(title, canvas, extra) {
-    return '<div class="mg-card"><div class="nt-head"><h3>' + title + '</h3>' + (extra || '') + '</div><div class="nt-scroll"><div class="nt-chart"><canvas id="' + canvas + '"></canvas></div></div></div>';
+    return '<div class="mg-card chart-box"><div class="nt-head"><h3><i class="fa-solid fa-chart-simple"></i> ' + title + '</h3>' + (extra || '') + '</div><div class="nt-scroll"><div class="nt-chart"><canvas id="' + canvas + '"></canvas></div></div></div>';
   }
   function monthPicker(id) {
     return '<select class="form-select nt-month" id="' + id + '" aria-label="Pilih bulan"></select>';
   }
   function monthlyCard(title, key) {
-    return '<div class="mg-card"><h3>' + title + '</h3><div class="nt-month-sum" id="ntSum' + key + '"></div><div class="mg-scroll nt-month-table"><table class="mg-table" id="ntTable' + key + '"></table></div></div>';
+    return '<div class="mg-card chart-box"><h3><i class="fa-solid fa-chart-simple"></i> ' + title + '</h3><div class="nt-month-sum" id="ntSum' + key + '"></div><div class="mg-scroll nt-month-table"><table class="mg-table" id="ntTable' + key + '"></table></div></div>';
   }
   function tableCard(title, id) {
-    return '<div class="mg-card"><h3>' + title + '</h3><div class="mg-scroll nt-dev"><table class="mg-table" id="' + id + '"></table></div></div>';
+    return '<div class="mg-card chart-box"><h3><i class="fa-solid fa-chart-simple"></i> ' + title + '</h3><div class="mg-scroll nt-dev"><table class="mg-table" id="' + id + '"></table></div></div>';
   }
 
   mgmt.addPage('newtactical', 'New Tactical', 'Progres tactical dari data import terakhir', load,
     '<p class="mg-message" id="ntMsg" role="status"></p>' +
-    '<div class="nt-badges" id="ntBadges"></div>' + filterBar +
-    '<div class="nt-loading" id="ntLoading" hidden><i></i><span>Memuat data...</span></div>' +
+    '<div class="inbox-dashboard nt-badges" id="ntBadges"></div>' + filterBar +
     '<div class="nt-cols">' +
       chartCard('Complete + Close per hari', 'ntDaily', monthPicker('ntMonthA')) +
-      '<div class="mg-card"><h3>Persentase per status</h3><div class="nt-donut"><div class="nt-chart"><canvas id="ntStatus"></canvas></div><div class="nt-legend" id="ntLegend"></div></div></div>' +
+      '<div class="mg-card chart-box"><h3><i class="fa-solid fa-chart-simple"></i> Persentase per status</h3><div class="nt-donut"><div class="nt-chart"><canvas id="ntStatus"></canvas></div><div class="nt-legend" id="ntLegend"></div></div></div>' +
       monthlyCard('Bulanan Close + Complete', 'Done') +
       monthlyCard('Bulanan Kendala', 'Kendala') +
       chartCard('Tren total Close + Complete per bulan', 'ntTrend') +
-      '<div class="mg-card"><h3>Perolehan Close + Complete per Service Area</h3><div class="nt-areas" id="ntAreas"></div></div>' +
+      '<div class="mg-card chart-box"><h3><i class="fa-solid fa-chart-simple"></i> Perolehan Close + Complete per Service Area</h3><div class="nt-areas" id="ntAreas"></div></div>' +
       chartCard('Tren total Kendala per bulan', 'ntKendalaTrend') +
-      '<div class="mg-card"><h3>Perolehan Kendala per Service Area</h3><div class="nt-areas" id="ntKendalaAreas"></div></div>' +
-      '<div class="mg-card"><h3>Kendala</h3><div class="nt-reasons"><div class="nt-total" id="ntKendala">0</div><p class="mg-muted">10 keterangan terbanyak</p><div id="ntReasons"></div></div></div>' +
+      '<div class="mg-card chart-box"><h3><i class="fa-solid fa-chart-simple"></i> Perolehan Kendala per Service Area</h3><div class="nt-areas" id="ntKendalaAreas"></div></div>' +
+      '<div class="mg-card chart-box"><h3><i class="fa-solid fa-chart-simple"></i> Kendala</h3><div class="nt-reasons"><div class="nt-total" id="ntKendala">0</div><p class="mg-muted">10 keterangan terbanyak</p><div id="ntReasons"></div></div></div>' +
     '</div>' +
     '<h2 class="nt-divider"><span>Compare Tactical</span></h2>' +
     '<div class="nt-cols nt-compare">' +
@@ -131,23 +130,34 @@
   function load() {
     message('');
     var current = ++request;
-    $('ntLoading').hidden = false;
+    skeleton(true);
     return mgmt.rpc('tactical_dashboard', filter).then(function (d) {
       if (current !== request) return; // hasil filter lama diabaikan
-      $('ntLoading').hidden = true;
+      skeleton(false);
       // Fungsi database versi lama tidak mengirim daftar Service Area.
       if (!d.area_list) return message('Database belum diperbarui: jalankan 017_new_tactical_filter.sql di Supabase SQL Editor, lalu klik Refresh Data.');
       data = d;
       render();
     }).catch(function (err) {
       if (current !== request) return;
-      $('ntLoading').hidden = true;
+      skeleton(false);
       message('Gagal memuat New Tactical: ' + err.message);
     });
   }
 
-  function badge(label, value, main) {
-    return '<div class="nt-badge' + (main ? ' main' : '') + '"><span>' + esc(label) + '</span><b>' + num(value) + '</b></div>';
+  // Kartu statistik memakai kelas yang sama dengan halaman Config.
+  var BADGE_CLASS = { OPEN: 'open', ASSIGN: 'ongoing', KENDALA: 'pending', CANCEL: 'cancel', CLOSE: 'closed', COMPLETE: 'solved', TOTAL: 'total' };
+  function badge(label, value) {
+    return '<div class="inbox-card ' + (BADGE_CLASS[label] || 'total') + '"><h3>' + esc(label) + '</h3><div class="value">' + num(value) + '</div></div>';
+  }
+
+  // Kerangka abu-abu berkilau selama data dimuat.
+  function skeleton(on) {
+    $('page-newtactical').classList.toggle('is-loading', on);
+    $('page-newtactical').setAttribute('aria-busy', String(on));
+    if (on && !$('ntBadges').children.length) {
+      $('ntBadges').innerHTML = Object.keys(BADGE_CLASS).map(function (k) { return badge(k, 0); }).join('');
+    }
   }
 
   // Rekap per bulan dari data harian (12 bulan terakhir).
@@ -166,7 +176,7 @@
   function render() {
     $('pageSubtitle').innerText = data.last_import ? 'Data import terakhir: ' + data.last_import : 'Belum ada data import';
     var list = grouped(data.statuses);
-    $('ntBadges').innerHTML = list.map(function (s) { return badge(s.status, s.count); }).join('') + badge('TOTAL', data.total, true);
+    $('ntBadges').innerHTML = list.map(function (s) { return badge(s.status, s.count); }).join('') + badge('TOTAL', data.total);
 
     var selected = $('ntFArea').value;
     $('ntFArea').innerHTML = optionList('Semua', data.area_list.map(function (a) { return [a, a]; }));
@@ -251,7 +261,7 @@
       },
       plugins: [depth3d],
       options: {
-        responsive: true, maintainAspectRatio: false, layout: { padding: { top: 34, right: 6 } },
+        responsive: true, maintainAspectRatio: false, layout: { padding: { top: 24, right: 6 } },
         plugins: { legend: { display: sets.length > 1, labels: { color: muted, boxWidth: 10, font: { size: 10 } } } },
         scales: {
           x: { grid: { display: false }, ticks: { color: muted, font: { size: 9.5 } } },
