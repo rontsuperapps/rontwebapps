@@ -916,16 +916,13 @@ button,input,select,textarea{font-family:inherit}
           </div>
           <i class="fa-solid fa-chevron-right arrow-icon"></i>
         </button>
-        <div class="submenu-list">
-          <a class="sub-nav-item" id="nav-tactical" onclick="switchPage('tactical')"><span class="nav-icon-bullet"></span> Tactical</a>
+        <div class="submenu-list" id="menu-dashboard">
           <div class="subsub-group">
             <div class="subsub-nav-trigger" onclick="toggleSubAccordion(this)">
               <span class="subsub-nav-trigger-left"><span class="nav-icon-bullet"></span> Service Area</span>
               <i class="fa-solid fa-chevron-right subsub-arrow"></i>
             </div>
-            <div class="subsub-list">
-              <a class="sub-nav-item" id="nav-work-order" onclick="switchPage('work-order')"><span class="nav-icon-bullet"></span> Work Order</a>
-              <a class="sub-nav-item" id="nav-warehouse" onclick="switchPage('warehouse')"><span class="nav-icon-bullet"></span> Warehouse</a>
+            <div class="subsub-list" id="menu-service-area">
             </div>
           </div>
           <div class="subsub-group">
@@ -976,7 +973,6 @@ button,input,select,textarea{font-family:inherit}
       <div class="top-actions-wrapper">
         <span class="upd-text">Update: <span id="updTime">-</span></span>
         <button class="btn-theme-switcher" onclick="switchThemeMode()" title="Ganti Tema"><i class="fa-solid fa-moon" id="themeIcon"></i></button>
-        <button class="btn-refresh" onclick="forceRefreshData()"><i class="fa-solid fa-rotate"></i><span>Refresh Data</span></button>
 
         <div class="topbar-divider"></div>
 
@@ -1116,345 +1112,6 @@ button,input,select,textarea{font-family:inherit}
             <button class="btn-page" id="btnPrevPage" onclick="goToPage(currentPage - 1)"><i class="fa-solid fa-chevron-left"></i></button>
             <span class="pagination-current" id="paginationCurrent">1</span>
             <button class="btn-page" id="btnNextPage" onclick="goToPage(currentPage + 1)"><i class="fa-solid fa-chevron-right"></i></button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="page-section" id="page-tactical">
-
-      <div class="chart-box" style="margin-bottom:14px;">
-        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end; justify-content:space-between;">
-          <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end;">
-            <div>
-              <label style="font-size:10.5px; font-weight:600; color:var(--text-muted); display:block; margin-bottom:4px;">DARI TANGGAL</label>
-              <input type="date" id="tacFilterStartDate" class="form-select" style="margin-top:0;">
-            </div>
-            <div>
-              <label style="font-size:10.5px; font-weight:600; color:var(--text-muted); display:block; margin-bottom:4px;">SAMPAI TANGGAL</label>
-              <input type="date" id="tacFilterEndDate" class="form-select" style="margin-top:0;">
-            </div>
-            <button id="btnApplyTacFilter" class="btn-refresh" onclick="applyTacticalDateFilter()"><i class="fa-solid fa-magnifying-glass"></i> Terapkan</button>
-          </div>
-          <div style="display:flex; flex-wrap:wrap; gap:6px;">
-            <button class="btn-chip" onclick="setTacticalQuickRange(0)">Hari Ini</button>
-            <button class="btn-chip" onclick="setTacticalQuickRange(6)">7 Hari</button>
-            <button class="btn-chip" onclick="setTacticalQuickRange(29)">30 Hari</button>
-            <button class="btn-chip" onclick="setTacticalQuickRangeThisMonth()">Bulan Ini</button>
-            <button class="btn-chip" onclick="resetTacticalDateFilter()">Semua Data</button>
-          </div>
-        </div>
-        <div style="margin-top:8px; font-size:10.5px; color:var(--text-muted);" id="tacFilterInfo">Menampilkan seluruh data (tidak difilter tanggal).</div>
-      </div>
-
-      <div class="inbox-dashboard inbox-dashboard-tactical">
-        <div class="inbox-card open"><h3>OPEN</h3><div class="value" id="tac-box-open">0</div><div class="pct" id="tac-pct-open">0%</div></div>
-        <div class="inbox-card assign" style="border-top-color:#00a2ff;"><h3>ASSIGN</h3><div class="value" id="tac-box-assign">0</div><div class="pct" id="tac-pct-assign">0%</div></div>
-        <div class="inbox-card pending"><h3>KENDALA</h3><div class="value" id="tac-box-kendala">0</div><div class="pct" id="tac-pct-kendala">0%</div></div>
-        <div class="inbox-card cancel" style="border-top-color:#757575;"><h3>CANCEL</h3><div class="value" id="tac-box-cancel">0</div><div class="pct" id="tac-pct-cancel">0%</div></div>
-        <div class="inbox-card close" style="border-top-color:#00bcd4;"><h3>CLOSE</h3><div class="value" id="tac-box-close">0</div><div class="pct" id="tac-pct-close">0%</div></div>
-        <div class="inbox-card solved"><h3>COMPLETE</h3><div class="value" id="tac-box-complete">0</div><div class="pct" id="tac-pct-complete">0%</div></div>
-        <div class="inbox-card total"><h3>TOTAL ORDER</h3><div class="value" id="tac-box-total">0</div><div class="pct">100%</div></div>
-      </div>
-
-      <div class="chart-row chart-row-3col">
-        <div class="chart-box">
-          <h3><i class="fa-solid fa-chart-bar"></i> <span id="tacRunRateChartTitle">Run Rate 7 Hari Terakhir</span></h3>
-          <div class="chart-wrapper" style="height:190px;"><canvas id="tacticalRunRateChart"></canvas></div>
-        </div>
-        <div class="chart-box">
-          <h3><i class="fa-solid fa-chart-simple"></i> Persentase Status Tactical</h3>
-          <div class="chart-wrapper donut" style="height:190px;">
-            <canvas id="tacticalStatusPieChart"></canvas>
-            <div class="donut-legend" id="tacticalStatusPieLegend"></div>
-          </div>
-        </div>
-        <div class="chart-box">
-          <h3><i class="fa-solid fa-clipboard-list"></i>Detail Kendala</h3>
-          <div class="keterangan-pivot-list" id="tacticalKeteranganPivotList">
-            <div style="text-align:center;color:var(--text-muted);padding:20px 0;">
-              <i class="fa-solid fa-spinner fa-spin" style="opacity:0.6;"></i>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Baris 2: kiri = Status Ticket | Kebutuhan ONT (atas) + Presensi Teknisi (pas di bawahnya) | kanan = Rekap Bulanan CLOSE & COMPLETE + Perolehan per Service Area -->
-      <div class="chart-row chart-row-tactical-main">
-        <div class="chart-row chart-row-2col-equal" style="margin-bottom:0;">
-          <div class="chart-box">
-            <h3><i class="fa-solid fa-clipboard-list"></i>Status Ticket</h3>
-            <div class="pivot-table-wrap" id="tacticalPivotStatusTableWrap"></div>
-          </div>
-          <div class="chart-col-stack">
-            <div class="chart-box">
-              <h3><i class="fa-solid fa-clipboard-list"></i> Kebutuhan ONT</h3>
-              <div class="pivot-table-wrap" id="tacticalKebutuhanOntTableWrap"></div>
-            </div>
-            <div class="chart-box">
-              <h3><i class="fa-solid fa-user"></i> Presensi Teknisi</h3>
-              <div class="pivot-table-wrap pivot-table-wrap-full" id="tacticalPresensiTableWrap">
-                <div style="text-align:center;color:var(--text-muted);padding:20px 0;">
-                  <i class="fa-solid fa-spinner fa-spin" style="opacity:0.6;"></i>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="chart-row chart-row-2col-equal" style="margin-bottom:0;">
-          <div class="chart-box">
-            <h3><i class="fa-solid fa-clipboard-list"></i> Rekap Bulanan CLOSE &amp; COMPLETE</h3>
-            <div class="pivot-table-wrap" id="tacticalMonthlyCloseCompleteWrap"></div>
-          </div>
-          <div class="chart-box">
-            <h3><i class="fa-solid fa-clipboard-list"></i> Perolehan CLOSE &amp; COMPLETE per Service Area</h3>
-            <div class="pivot-table-wrap" id="tacticalCloseCompleteServiceAreaWrap">
-              <div style="text-align:center;color:var(--text-muted);padding:20px 0;">
-                <i class="fa-solid fa-spinner fa-spin" style="opacity:0.6;"></i>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Baris 3: Tren Total Close + Complete per Bulan, full width, dengan filter tahun -->
-      <div class="chart-row" style="grid-template-columns: 1fr; margin-bottom:12px;">
-        <div class="chart-box">
-          <h3 style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
-            <span><i class="fa-solid fa-chart-bar"></i> Tren Total Close + Complete per Bulan</span>
-            <select id="tacMonthlyYearFilter" class="form-select" style="margin-top:0; width:auto; font-size:11px;" onchange="applyMonthlyCloseCompleteYearFilter(this.value)">
-              <option value="all">Semua Tahun</option>
-            </select>
-          </h3>
-          <div class="chart-wrapper" style="height:220px;"><canvas id="tacticalMonthlyCloseCompleteChart"></canvas></div>
-        </div>
-      </div>
-
-      <div class="table-container">
-        <div class="table-search-bar">
-          <div class="search-input-wrap">
-            <i class="fa-solid fa-magnifying-glass"></i>
-            <input type="text" id="tacSearchInput" class="search-input" placeholder="Cari Service Area, HSA, STO, No Inet, Status..." oninput="applyTacticalSearchFilter()">
-            <button class="search-clear-btn" id="tacSearchClearBtn" onclick="clearTacticalSearchFilter()" title="Hapus pencarian">
-              <i class="fa-solid fa-circle-xmark"></i>
-            </button>
-          </div>
-          <div class="page-size-select-wrap">
-            <label for="tacPageSizeSelect">Tampilkan</label>
-            <select id="tacPageSizeSelect" class="page-size-select" onchange="changeTacticalPageSize(this.value)">
-              <option value="10">10</option>
-              <option value="20">20</option>
-              <option value="30">30</option>
-              <option value="40">40</option>
-              <option value="50">50</option>
-            </select>
-            <span>data</span>
-          </div>
-        </div>
-        <table>
-          <thead>
-            <tr>
-              <th>SERVICE AREA</th>
-              <th>NAMA HSA</th>
-              <th>STO</th>
-              <th>GROUP CARING</th>
-              <th>NO INET</th>
-              <th>STATUS TACTICAL</th>
-              <th>KETERANGAN TACTICAL</th>
-              <th>TANGGAL TACTICAL</th>
-            </tr>
-          </thead>
-          <tbody id="tactical-rows-target">
-            <tr>
-              <td colspan="8" style="text-align:center; color:var(--text-muted); padding:40px 20px;">
-                <i class="fa-solid fa-spinner fa-spin" style="font-size:20px; display:block; margin-bottom:10px; opacity:0.6;"></i>
-                Memuat data tactical...
-              </td>
-            </tr>
-          </tbody>
-        </table>
-        <div class="pagination-bar" id="tacPaginationBar">
-          <span class="pagination-info" id="tacPaginationInfo"></span>
-          <div class="pagination-controls">
-            <button class="btn-page" id="tacBtnPrevPage" onclick="goToTacticalPage(currentTacticalPage - 1)"><i class="fa-solid fa-chevron-left"></i></button>
-            <span class="pagination-current" id="tacPaginationCurrent">1</span>
-            <button class="btn-page" id="tacBtnNextPage" onclick="goToTacticalPage(currentTacticalPage + 1)"><i class="fa-solid fa-chevron-right"></i></button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="page-section" id="page-work-order">
-
-      <div class="chart-row" style="grid-template-columns: 1fr;">
-        <div class="chart-box">
-          <h3><i class="fa-solid fa-clipboard-list"></i>Monitoring Work Order</h3>
-          <div class="pivot-table-wrap pivot-table-wrap-full" id="workOrderPivotTableWrap"></div>
-        </div>
-      </div>
-
-      <div class="chart-row" style="grid-template-columns: 1fr;">
-        <div class="chart-box">
-          <h3><i class="fa-solid fa-chart-bar"></i>Run Rate 7 Hari Terakhir - Completed</h3>
-          <div class="pivot-table-wrap pivot-table-wrap-full" id="tacticalRunRateServiceAreaTableWrap"></div>
-        </div>
-      </div>
-
-      <div class="chart-row" style="grid-template-columns: 1fr;">
-        <div class="chart-box">
-          <h3><i class="fa-solid fa-chart-bar"></i>Chart Progres - Completed</h3>
-          <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end; margin-bottom:14px;">
-            <div>
-              <label style="font-size:10.5px; font-weight:600; color:var(--text-muted); display:block; margin-bottom:4px;">DARI TANGGAL</label>
-              <input type="date" id="saChartStartDate" class="form-select" style="margin-top:0;">
-            </div>
-            <div>
-              <label style="font-size:10.5px; font-weight:600; color:var(--text-muted); display:block; margin-bottom:4px;">SAMPAI TANGGAL</label>
-              <input type="date" id="saChartEndDate" class="form-select" style="margin-top:0;">
-            </div>
-            <button id="btnApplySaChart" class="btn-refresh" onclick="fetchServiceAreaRunRateChart()"><i class="fa-solid fa-magnifying-glass"></i> Terapkan</button>
-          </div>
-          <div class="chart-wrapper" style="height:260px;"><canvas id="saRunRateChart"></canvas></div>
-        </div>
-      </div>
-
-      <div class="table-container">
-        <div class="table-search-bar">
-          <div class="search-input-wrap">
-            <i class="fa-solid fa-magnifying-glass"></i>
-            <input type="text" id="woSearchInput" class="search-input" placeholder="Cari Service Area, HSA, STO, No Inet, Status..." oninput="applyWorkOrderSearchFilter()">
-            <button class="search-clear-btn" id="woSearchClearBtn" onclick="clearWorkOrderSearchFilter()" title="Hapus pencarian">
-              <i class="fa-solid fa-circle-xmark"></i>
-            </button>
-          </div>
-          <div class="page-size-select-wrap">
-            <label for="woPageSizeSelect">Tampilkan</label>
-            <select id="woPageSizeSelect" class="page-size-select" onchange="changeWorkOrderPageSize(this.value)">
-              <option value="10">10</option>
-              <option value="20">20</option>
-              <option value="30">30</option>
-              <option value="40">40</option>
-              <option value="50">50</option>
-            </select>
-            <span>data</span>
-          </div>
-        </div>
-        <table>
-          <thead>
-            <tr>
-              <th>SERVICE AREA</th>
-              <th>NAMA HSA</th>
-              <th>STO</th>
-              <th>GROUP CARING</th>
-              <th>NO INET</th>
-              <th>STATUS TACTICAL</th>
-              <th>KETERANGAN TACTICAL</th>
-              <th>TANGGAL TACTICAL</th>
-            </tr>
-          </thead>
-          <tbody id="wo-rows-target">
-            <tr>
-              <td colspan="8" style="text-align:center; color:var(--text-muted); padding:40px 20px;">
-                <i class="fa-solid fa-spinner fa-spin" style="font-size:20px; display:block; margin-bottom:10px; opacity:0.6;"></i>
-                Memuat data work order...
-              </td>
-            </tr>
-          </tbody>
-        </table>
-        <div class="pagination-bar" id="woPaginationBar">
-          <span class="pagination-info" id="woPaginationInfo"></span>
-          <div class="pagination-controls">
-            <button class="btn-page" id="woBtnPrevPage" onclick="goToWorkOrderPage(currentWorkOrderPage - 1)"><i class="fa-solid fa-chevron-left"></i></button>
-            <span class="pagination-current" id="woPaginationCurrent">1</span>
-            <button class="btn-page" id="woBtnNextPage" onclick="goToWorkOrderPage(currentWorkOrderPage + 1)"><i class="fa-solid fa-chevron-right"></i></button>
-          </div>
-        </div>
-      </div>
-
-    </div>
-
-    <div class="page-section" id="page-warehouse">
-      <div class="chart-row" style="grid-template-columns: 1fr;">
-        <div class="chart-box">
-          <h3><i class="fa-solid fa-clipboard-list"></i>Stock New ONT</h3>
-          <div class="pivot-table-wrap pivot-table-wrap-full" id="warehousePivotTableWrap"></div>
-        </div>
-      </div>
-
-      <div class="chart-row chart-row-3col-equal">
-        <div class="chart-box">
-          <h3><i class="fa-solid fa-clipboard-list"></i> Total Stock ONT</h3>
-          <div class="pivot-table-wrap" id="warehouseMerkTableWrap"></div>
-        </div>
-        <div class="chart-box">
-          <h3><i class="fa-solid fa-chart-simple"></i> Persentase Produk ONT (Semua Merk)</h3>
-          <div class="chart-wrapper donut" style="height:190px;">
-            <canvas id="warehouseProdukPieChart"></canvas>
-            <div class="donut-legend" id="warehouseProdukPieLegend"></div>
-          </div>
-        </div>
-        <div class="chart-box">
-          <h3><i class="fa-solid fa-clipboard-list"></i> Status Stock Opname</h3>
-          <div class="pivot-table-wrap" id="warehouseInvStatusTableWrap"></div>
-        </div>
-      </div>
-
-      <div class="table-container">
-        <div class="table-search-bar">
-          <div class="search-input-wrap">
-            <i class="fa-solid fa-magnifying-glass"></i>
-            <input type="text" id="whDetailSearchInput" class="search-input" placeholder="Cari WH SO INV, Service Area, Owner, Merk, Status..." oninput="applyWarehouseDetailSearchFilter()">
-            <button class="search-clear-btn" id="whDetailSearchClearBtn" onclick="clearWarehouseDetailSearchFilter()" title="Hapus pencarian">
-              <i class="fa-solid fa-circle-xmark"></i>
-            </button>
-          </div>
-          <div class="page-size-select-wrap">
-            <label for="whDetailPageSizeSelect">Tampilkan</label>
-            <select id="whDetailPageSizeSelect" class="page-size-select" onchange="changeWarehouseDetailPageSize(this.value)">
-              <option value="10">10</option>
-              <option value="20">20</option>
-              <option value="30">30</option>
-              <option value="40">40</option>
-              <option value="50">50</option>
-            </select>
-            <span>data</span>
-          </div>
-        </div>
-        <table>
-          <thead>
-            <tr>
-              <th>WH SO INV</th>
-              <th>SERVICE AREA</th>
-              <th>OWNER</th>
-              <th>STATUS STOCK</th>
-              <th>JENIS</th>
-              <th>PRODUK ONT</th>
-              <th>MERK</th>
-              <th>TYPE</th>
-              <th>STOCK HARI INI</th>
-              <th>STOCK KEMARIN</th>
-              <th>DEVIASI</th>
-              <th>STATUS</th>
-              <th>KATEGORI</th>
-              <th>STATUS DATA</th>
-            </tr>
-          </thead>
-          <tbody id="wh-detail-rows-target">
-            <tr>
-              <td colspan="14" style="text-align:center; color:var(--text-muted); padding:40px 20px;">
-                <i class="fa-solid fa-spinner fa-spin" style="font-size:20px; display:block; margin-bottom:10px; opacity:0.6;"></i>
-                Memuat data detail warehouse...
-              </td>
-            </tr>
-          </tbody>
-        </table>
-        <div class="pagination-bar" id="whDetailPaginationBar">
-          <span class="pagination-info" id="whDetailPaginationInfo"></span>
-          <div class="pagination-controls">
-            <button class="btn-page" id="whDetailBtnPrevPage" onclick="goToWarehouseDetailPage(currentWarehouseDetailPage - 1)"><i class="fa-solid fa-chevron-left"></i></button>
-            <span class="pagination-current" id="whDetailPaginationCurrent">1</span>
-            <button class="btn-page" id="whDetailBtnNextPage" onclick="goToWarehouseDetailPage(currentWarehouseDetailPage + 1)"><i class="fa-solid fa-chevron-right"></i></button>
           </div>
         </div>
       </div>
@@ -1661,12 +1318,7 @@ button,input,select,textarea{font-family:inherit}
       if (/^pwa_offline_cache::(getMyProfile|getLoggedInUserInfo)::/.test(k)) localStorage.removeItem(k);
     });
 
-    const PWA_OFFLINE_CACHEABLE_FN = [
-      'getTicketsData', 'getTacticalData', 'getServiceAreaWorkOrderData',
-      'getServiceAreaRunRateChartData', 'getWarehouseData',
-      'getHelpdeskList',
-      'getNotifications'
-    ];
+    const PWA_OFFLINE_CACHEABLE_FN = ['getTicketsData'];
 
     function pwaOfflineCacheKey_(fn, args) {
       return 'pwa_offline_cache::' + fn + '::' + JSON.stringify(args || []);
@@ -1884,34 +1536,7 @@ button,input,select,textarea{font-family:inherit}
 
     let currentActivePage = 'config';
 
-    let activeTacticalRows      = [];
-    let tacticalRunRateChartObj = null;
-    let currentTacticalPage     = 1;
-    let tacticalPageSize        = 10;
-    let isFetchingTactical      = false;
-    let tacticalLoadedOnce      = false;
-
-    let activeWorkOrderRows  = [];
-    let currentWorkOrderPage = 1;
-    let workOrderPageSize    = 10;
-    let isFetchingWorkOrder  = false;
-    let workOrderLoadedOnce  = false;
-
-    let isFetchingWarehouse = false;
-    let warehouseLoadedOnce = false;
-    let lastSavedWarehouseGrandTotal = null;
-    let warehouseProdukPieChartObj = null;
-
-    let saRunRateChartObj          = null;
-    let lastSavedSaRunRateChartData = null;
-    let lastSavedSaRunRateTarget    = 22; // sinkron dengan SERVICE_AREA_CHART_TARGET_PER_DAY di Code.gs
-    let lastSavedSaRunRateTargetPerDay = 22;
-    let lastSavedSaRunRateDayCount     = 7;
-    let saChartFilterInitialized    = false;
-
-    let activeWarehouseDetailRows  = [];
-    let currentWarehouseDetailPage = 1;
-    let warehouseDetailPageSize    = 10;
+// sinkron dengan SERVICE_AREA_CHART_TARGET_PER_DAY di Code.gs
 
     // PWA — daftarkan service worker (app-shell cache untuk mode
     // offline). Diletakkan di luar window.onload supaya registrasi
@@ -2004,7 +1629,6 @@ button,input,select,textarea{font-family:inherit}
 
     function loadMyProfile() {
       showProfileMessage('pf-info-message', '');
-      const btn = document.querySelector('.btn-refresh');
       window.RontSB.getMyProfile().then(function (p) {
         ['name', 'nik', 'email', 'phone', 'company', 'role', 'status'].forEach(function (k) {
           document.getElementById('pf-' + k).textContent = p[k] || '-';
@@ -2014,8 +1638,6 @@ button,input,select,textarea{font-family:inherit}
         setProfileInfo(p);
       }).catch(function (err) {
         showProfileMessage('pf-info-message', 'Gagal memuat profil: ' + err.message, true);
-      }).finally(function () {
-        btn.innerHTML = '<i class="fa-solid fa-rotate"></i> Refresh Data';
       });
     }
 
@@ -2094,19 +1716,9 @@ button,input,select,textarea{font-family:inherit}
       });
     }
 
+    // Belum ada sumber notifikasi di Supabase; panel tampil kosong.
     function loadNotifications() {
-      try {
-        google.script.run
-          .withSuccessHandler(function(list) {
-            renderNotifications(Array.isArray(list) ? list : []);
-          })
-          .withFailureHandler(function() {
-            renderNotifications([]);
-          })
-          .getNotifications();
-      } catch (e) {
-        renderNotifications([]);
-      }
+      renderNotifications([]);
     }
 
     function renderNotifications(list) {
@@ -2220,17 +1832,6 @@ button,input,select,textarea{font-family:inherit}
       }
       if (lastSavedChartData) buildTrafficChart(lastSavedChartData);
       if (lastSavedStats) buildStatusPercentChart(lastSavedStats);
-      if (tacticalLoadedOnce) {
-        buildTacticalRunRateChart(lastSavedTacticalChartData);
-        buildTacticalStatusPieChart(lastSavedTacticalStats);
-        applyMonthlyCloseCompleteYearFilter(tacMonthlyYearFilterValue);
-      }
-      if (warehouseLoadedOnce && lastSavedWarehouseGrandTotal) {
-        buildWarehouseProdukPieChart(lastSavedWarehouseGrandTotal.TOTAL);
-      }
-      if (lastSavedSaRunRateChartData) {
-        buildSaRunRateChart(lastSavedSaRunRateChartData, lastSavedSaRunRateTarget, lastSavedSaRunRateTargetPerDay, lastSavedSaRunRateDayCount);
-      }
     }
 
     function closeNavDropdowns() {
@@ -2295,7 +1896,6 @@ button,input,select,textarea{font-family:inherit}
     }
     document.getElementById('appSidebar').classList.add('pinned');
     stampUpdate();
-    document.querySelector('.btn-refresh').addEventListener('click', stampUpdate);
 
     function toggleMobileSidebar(isOpen) {
       if (isOpen) document.getElementById('appSidebar').classList.add('pinned');
@@ -2340,31 +1940,13 @@ button,input,select,textarea{font-family:inherit}
         sec.classList.remove('active-page');
       });
 
-      if (pageName === 'tactical') {
-        document.getElementById('page-tactical').classList.add('active-page');
-        syncSidebarActiveState('nav-tactical');
-        document.getElementById('pageTitle').innerText    = 'Dashboard Tactical';
-        document.getElementById('pageSubtitle').innerText = 'Monitoring status order tactical & run rate 7 hari terakhir';
-        if (!tacticalLoadedOnce) fetchTacticalDataFromServer();
-      } else if (pageName === 'work-order') {
-        document.getElementById('page-work-order').classList.add('active-page');
-        syncSidebarActiveState('nav-work-order');
-        document.getElementById('pageTitle').innerText    = 'Dashboard Service Area - Work Order';
-        document.getElementById('pageSubtitle').innerText = 'Pivot & detail order per Service Area';
-        if (!workOrderLoadedOnce) fetchWorkOrderDataFromServer();
-      } else if (pageName === 'profile') {
+      if (pageName === 'profile') {
         document.getElementById('page-profile').classList.add('active-page');
         syncSidebarActiveState(null);
         document.getElementById('pageTitle').innerText    = 'My Profile';
         document.getElementById('pageSubtitle').innerText = 'Informasi akun dan password Anda';
         showProfileMessage('pf-pw-message', '');
         loadMyProfile();
-      } else if (pageName === 'warehouse') {
-        document.getElementById('page-warehouse').classList.add('active-page');
-        syncSidebarActiveState('nav-warehouse');
-        document.getElementById('pageTitle').innerText    = 'Dashboard Service Area - Warehouse';
-        document.getElementById('pageSubtitle').innerText = 'Stock ONT hari ini per Service Area, Merk, dan Tipe';
-        if (!warehouseLoadedOnce) fetchWarehouseDataFromServer();
       } else {
         document.getElementById('page-config').classList.add('active-page');
         syncSidebarActiveState('nav-config');
@@ -2373,27 +1955,6 @@ button,input,select,textarea{font-family:inherit}
       }
 
       toggleMobileSidebar(false);
-    }
-
-    function forceRefreshData() {
-      if (currentActivePage === 'profile') {
-        loadMyProfile();
-        return;
-      }
-      if (currentActivePage === 'tactical') {
-        forceRefreshTacticalData();
-        return;
-      }
-      if (currentActivePage === 'work-order') {
-        forceRefreshWorkOrderData();
-        return;
-      }
-      if (currentActivePage === 'warehouse') {
-        forceRefreshWarehouseData();
-        return;
-      }
-      document.querySelector('.btn-refresh').innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Loading...`;
-      fetchDataFromServer();
     }
 
     function fetchDataFromServer() {
@@ -2424,12 +1985,6 @@ button,input,select,textarea{font-family:inherit}
 
       isFetching = false;
 
-      const btn = document.querySelector('.btn-refresh');
-      if (btn) {
-        btn.innerHTML = `<i class="fa-solid fa-rotate"></i> Refresh Data`;
-        btn.disabled = false;
-      }
-
       if (!response || response.success === false) {
         console.error('Response getTicketsData tidak valid:', response);
 
@@ -2449,31 +2004,25 @@ button,input,select,textarea{font-family:inherit}
           ? response.data
           : [];
 
-
       inboxSyncCursor =
         Number.isFinite(Number(response.syncCursor))
           ? Number(response.syncCursor)
           : null;
 
       lastFullRefreshAt = Date.now();
+      stampUpdate();
 
       renderDashboardUI(response);
     })
     .withFailureHandler(function(err) {
       isFetching = false;
 
-      const btn = document.querySelector('.btn-refresh');
-      if (btn) {
-        btn.innerHTML = `<i class="fa-solid fa-rotate"></i> Refresh Data`;
-        btn.disabled = false;
-      }
-
       console.error('Gagal mengambil data:', err);
 
       showInfoModal(
         'error',
         'Gagal Memuat Data',
-        'Tidak dapat mengambil data Inbox. Silakan coba Refresh Data kembali.'
+        'Tidak dapat mengambil data Inbox. Periksa koneksi lalu muat ulang halaman.'
       );
     })
     .getTicketsData();
@@ -2632,7 +2181,6 @@ button,input,select,textarea{font-family:inherit}
         .getInboxChanges(cursorAtRequest);
     }
 
-
     function renderDashboardUI(response) {
       document.getElementById('box-open').innerText    = response.stats.open    || 0;
       document.getElementById('box-ongoing').innerText = response.stats.ongoing || 0;
@@ -2784,7 +2332,6 @@ button,input,select,textarea{font-family:inherit}
       document.getElementById('btnNextPage').disabled = currentPage >= totalPages;
     }
 
-
   function renderTicketRows(data, query) {
   const tbody = document.getElementById('ticket-rows-target');
 
@@ -2875,8 +2422,6 @@ button,input,select,textarea{font-family:inherit}
       badgeClass = "badge solved";
     }
 
-
-
     let actionHtml = "";
 
     if (row.status === "OPEN") {
@@ -2913,7 +2458,6 @@ button,input,select,textarea{font-family:inherit}
       `;
     }
 
-
     /*
      * ============================================================
      * ROW
@@ -2937,7 +2481,6 @@ button,input,select,textarea{font-family:inherit}
           </span>
         </td>
 
-
         <!-- TEKNISI / USERNAME -->
         <td class="inbox-tech-cell">
           <span class="cell-primary">
@@ -2950,36 +2493,30 @@ button,input,select,textarea{font-family:inherit}
           </span>
         </td>
 
-
         <!-- TIKET -->
         <td class="cell-ticket">
           ${escapeHtml(row.tiket) || '-'}
         </td>
-
 
         <!-- NO SERVICE -->
         <td>
           ${escapeHtml(row.noService) || '-'}
         </td>
 
-
         <!-- NO VOIP -->
         <td>
           ${escapeHtml(row.noVoip) || '-'}
         </td>
-
 
         <!-- SN ONT LAMA -->
         <td>
           ${escapeHtml(row.snLama) || '-'}
         </td>
 
-
         <!-- SN ONT BARU -->
         <td class="sn-new">
           ${escapeHtml(row.snBaru) || '-'}
         </td>
-
 
         <!-- TYPE ONT -->
         <td>
@@ -2988,19 +2525,16 @@ button,input,select,textarea{font-family:inherit}
           </span>
         </td>
 
-
         <!-- STO -->
         <td class="sto-cell">
           <i class="fa-solid fa-location-dot"></i>
           ${escapeHtml(row.sto) || '-'}
         </td>
 
-
         <!-- KETERANGAN -->
         <td class="wrap-cell keterangan-cell" title="${escapeHtml(row.keterangan)}">
           <div class="clamp-2">${escapeHtml(row.keterangan) || '-'}</div>
         </td>
-
 
         <!-- STATUS -->
         <td>
@@ -3009,12 +2543,10 @@ button,input,select,textarea{font-family:inherit}
           </span>
         </td>
 
-
         <!-- NAMA HELPDESK -->
         <td class="helpdesk-cell">
           ${escapeHtml(row.namaHelpdesk) || '-'}
         </td>
-
 
         <!-- ACTION -->
         <td class="action-cell">
@@ -3395,1330 +2927,6 @@ button,input,select,textarea{font-family:inherit}
       });
     }
 
-    let lastSavedTacticalChartData = null;
-    let lastSavedTacticalStats = null;
-    let lastSavedTacticalMonthlyCloseComplete = null;
-
-    // ── FILTER RENTANG TANGGAL — Dashboard Tactical (BARU v6.12) ──
-    // localDateStr: format tanggal LOKAL (bukan toISOString() yang UTC),
-    // supaya tidak geser 1 hari — pola yang sama dengan filter chart
-    // Run Rate per Service Area di halaman Work Order.
-    const tacLocalDateStr = function(d) {
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      return `${y}-${m}-${day}`;
-    };
-
-    function setTacticalQuickRange(daysBack) {
-      const today = new Date();
-      const start = new Date(today.getTime() - daysBack * 24 * 60 * 60 * 1000);
-      document.getElementById('tacFilterStartDate').value = tacLocalDateStr(start);
-      document.getElementById('tacFilterEndDate').value   = tacLocalDateStr(today);
-      applyTacticalDateFilter();
-    }
-
-    function setTacticalQuickRangeThisMonth() {
-      const today = new Date();
-      const start = new Date(today.getFullYear(), today.getMonth(), 1);
-      document.getElementById('tacFilterStartDate').value = tacLocalDateStr(start);
-      document.getElementById('tacFilterEndDate').value   = tacLocalDateStr(today);
-      applyTacticalDateFilter();
-    }
-
-    function resetTacticalDateFilter() {
-      document.getElementById('tacFilterStartDate').value = '';
-      document.getElementById('tacFilterEndDate').value   = '';
-      applyTacticalDateFilter();
-    }
-
-    function applyTacticalDateFilter() {
-      fetchTacticalDataFromServer();
-    }
-
-    function forceRefreshTacticalData() {
-      document.querySelector('.btn-refresh').innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Loading...`;
-      fetchTacticalDataFromServer();
-    }
-
-    function fetchTacticalDataFromServer() {
-      if (isFetchingTactical) return;
-      isFetchingTactical = true;
-
-      const startVal = (document.getElementById('tacFilterStartDate') || {}).value || '';
-      const endVal   = (document.getElementById('tacFilterEndDate')   || {}).value || '';
-
-      const applyBtn = document.getElementById('btnApplyTacFilter');
-      if (applyBtn) { applyBtn.disabled = true; applyBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Memuat...`; }
-
-      const tbody = document.getElementById('tactical-rows-target');
-      if (!tacticalLoadedOnce) {
-        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--text-muted); padding:40px 20px;">
-          <i class="fa-solid fa-spinner fa-spin" style="font-size:20px; display:block; margin-bottom:10px; opacity:0.6;"></i>
-          Memuat data tactical...
-        </td></tr>`;
-      }
-
-      google.script.run
-        .withSuccessHandler(function(response) {
-          isFetchingTactical = false;
-          tacticalLoadedOnce = true;
-          const btn = document.querySelector('.btn-refresh');
-          if (btn) btn.innerHTML = `<i class="fa-solid fa-rotate"></i> Refresh Data`;
-          if (applyBtn) { applyBtn.disabled = false; applyBtn.innerHTML = `<i class="fa-solid fa-magnifying-glass"></i> Terapkan`; }
-
-          renderTacticalFilterInfo(response.dateRangeApplied);
-          renderTacticalRunRateChartTitle(response.dateRangeApplied);
-
-          activeTacticalRows = response.tableData || [];
-          renderTacticalStatCards(response.stats);
-
-          lastSavedTacticalChartData = response.chartData;
-          buildTacticalRunRateChart(response.chartData);
-
-          lastSavedTacticalStats = response.stats;
-          buildTacticalStatusPieChart(response.stats);
-
-          renderKeteranganPivotList(response.keteranganBreakdown || []);
-
-          renderPivotCrossTable('tacticalPivotStatusTableWrap', response.pivotStatusTacticalTicket, 'STATUS TACTICAL');
-          renderMonthlyCloseCompleteTable('tacticalMonthlyCloseCompleteWrap', response.monthlyCloseComplete);
-          renderCloseCompleteServiceAreaTable('tacticalCloseCompleteServiceAreaWrap', response.closeCompleteServiceArea);
-          lastSavedTacticalMonthlyCloseComplete = response.monthlyCloseComplete;
-          populateMonthlyCloseCompleteYearFilter(response.monthlyCloseComplete);
-          applyMonthlyCloseCompleteYearFilter(tacMonthlyYearFilterValue);
-          renderKebutuhanOntTable('tacticalKebutuhanOntTableWrap', response.kebutuhanOnt || []);
-          renderPresensiTeknisiTable('tacticalPresensiTableWrap', response.presensiTeknisi);
-
-          applyTacticalSearchFilter(false);
-        })
-        .withFailureHandler(function(err) {
-          isFetchingTactical = false;
-          const btn = document.querySelector('.btn-refresh');
-          if (btn) btn.innerHTML = `<i class="fa-solid fa-rotate"></i> Refresh Data`;
-          if (applyBtn) { applyBtn.disabled = false; applyBtn.innerHTML = `<i class="fa-solid fa-magnifying-glass"></i> Terapkan`; }
-          console.error('Gagal mengambil data tactical:', err.message);
-          tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:40px 20px;color:var(--danger-color);">
-            <i class="fa-solid fa-triangle-exclamation" style="font-size:22px;opacity:0.6;display:block;margin-bottom:10px;"></i>
-            Gagal memuat data tactical: ${escapeHtml(err.message)}
-          </td></tr>`;
-        })
-        .getTacticalData(startVal || null, endVal || null);
-    }
-
-    // Label info di bawah filter: menampilkan rentang yang sedang aktif
-    // (atau info kalau sedang menampilkan seluruh data / rentang dipangkas
-    // karena melebihi 92 hari).
-    function renderTacticalFilterInfo(dateRangeApplied) {
-      const el = document.getElementById('tacFilterInfo');
-      if (!el) return;
-
-      if (!dateRangeApplied || !dateRangeApplied.filtered) {
-        el.innerText = 'Menampilkan seluruh data (tidak difilter tanggal).';
-        return;
-      }
-
-      const fmt = function(iso) {
-        if (!iso) return '-';
-        const parts = iso.split('-'); // yyyy-MM-dd
-        return `${parts[2]}/${parts[1]}/${parts[0]}`;
-      };
-
-      let text = `Menampilkan data dari ${fmt(dateRangeApplied.start)} s/d ${fmt(dateRangeApplied.end)}.`;
-      if (dateRangeApplied.capped) {
-        text += ' (Rentang dipangkas maksimum 92 hari.)';
-      }
-      el.innerText = text;
-    }
-
-    function renderTacticalRunRateChartTitle(dateRangeApplied) {
-      const el = document.getElementById('tacRunRateChartTitle');
-      if (!el) return;
-
-      if (!dateRangeApplied || !dateRangeApplied.filtered) {
-        el.innerText = 'Run Rate 7 Hari Terakhir';
-        return;
-      }
-
-      const fmt = function(iso) {
-        if (!iso) return '-';
-        const parts = iso.split('-');
-        return `${parts[2]}/${parts[1]}/${parts[0]}`;
-      };
-
-      el.innerText = `Run Rate ${fmt(dateRangeApplied.start)} - ${fmt(dateRangeApplied.end)} — Actual (Close + Complete) vs Target`;
-    }
-
-    function renderTacticalStatCards(stats) {
-      stats = stats || { open: 0, assign: 0, kendala: 0, cancel: 0, close: 0, complete: 0, total: 0 };
-      const total = stats.total || 0;
-      const pct = function(n) { return total > 0 ? Math.round((n / total) * 100) : 0; };
-
-      document.getElementById('tac-box-open').innerText     = stats.open     || 0;
-      document.getElementById('tac-box-assign').innerText   = stats.assign   || 0;
-      document.getElementById('tac-box-kendala').innerText  = stats.kendala  || 0;
-      document.getElementById('tac-box-cancel').innerText   = stats.cancel   || 0;
-      document.getElementById('tac-box-close').innerText    = stats.close    || 0;
-      document.getElementById('tac-box-complete').innerText = stats.complete || 0;
-      document.getElementById('tac-box-total').innerText    = total;
-
-      document.getElementById('tac-pct-open').innerText     = pct(stats.open)     + '%';
-      document.getElementById('tac-pct-assign').innerText   = pct(stats.assign)   + '%';
-      document.getElementById('tac-pct-kendala').innerText  = pct(stats.kendala)  + '%';
-      document.getElementById('tac-pct-cancel').innerText   = pct(stats.cancel)   + '%';
-      document.getElementById('tac-pct-close').innerText    = pct(stats.close)    + '%';
-      document.getElementById('tac-pct-complete').innerText = pct(stats.complete) + '%';
-    }
-
-    function buildTacticalRunRateChart(data) {
-      const canvas = document.getElementById('tacticalRunRateChart');
-      if (!canvas || !data || data.length === 0) return;
-      if (tacticalRunRateChartObj) tacticalRunRateChartObj.destroy();
-
-      const isDark     = document.body.getAttribute('data-theme') === 'dark';
-      const labelColor = isDark ? '#9ca3af' : '#64748b';
-      const gridColor  = isDark ? 'rgba(55,65,81,0.4)' : 'rgba(226,232,240,0.6)';
-
-      const targetVal = (data[0] && data[0].target) || 0;
-
-      const maxVal = Math.max(
-        targetVal,
-        ...data.map(i => i.actual || 0)
-      );
-
-      tacticalRunRateChartObj = new Chart(canvas.getContext('2d'), {
-        data: {
-          labels: data.map(i => i.label),
-          datasets: [
-            {
-              type: 'bar',
-              label: 'Actual (Close + Complete)',
-              data: data.map(i => i.actual),
-              backgroundColor: '#1F6FD1',
-              borderRadius: 3,
-              maxBarThickness: 34,
-              order: 2
-            },
-            {
-              type: 'line',
-              label: 'Target (' + targetVal + '/hari)',
-              data: data.map(i => i.target),
-              borderColor: '#ED0226',
-              borderDash: [6, 4],
-              borderWidth: 2,
-              pointRadius: 0,
-              fill: false,
-              tension: 0,
-              order: 1
-            }
-          ]
-        },
-        plugins: [makeBarValueLabelPlugin(0)],
-        options: {
-          responsive: true, maintainAspectRatio: false,
-          plugins: {
-            legend: { display: true, position: 'top', labels: { color: labelColor, font: { size: 10.5 }, boxWidth: 10, usePointStyle: true } }
-          },
-          scales: {
-            x: { grid: { display: false }, ticks: { color: labelColor, font: { size: 10 } } },
-            y: { grid: { color: gridColor }, ticks: { color: labelColor, font: { size: 10 }, precision: 0 }, beginAtZero: true, suggestedMax: Math.ceil(maxVal * 1.2) }
-          }
-        }
-      });
-    }
-
-    let tacticalStatusPieChartObj = null;
-    function buildTacticalStatusPieChart(stats) {
-      const canvas = document.getElementById('tacticalStatusPieChart');
-      if (!canvas || !stats) return;
-      if (tacticalStatusPieChartObj) tacticalStatusPieChartObj.destroy();
-
-      const isDark = document.body.getAttribute('data-theme') === 'dark';
-      const segments = [
-        { label: 'Open',     value: stats.open     || 0, color: '#1F6FD1' },
-        { label: 'Assign',   value: stats.assign   || 0, color: '#00a2ff' },
-        { label: 'Kendala',  value: stats.kendala  || 0, color: '#FFC107' },
-        { label: 'Cancel',   value: stats.cancel   || 0, color: '#757575' },
-        { label: 'Close',    value: stats.close    || 0, color: '#00BCD4' },
-        { label: 'Complete', value: stats.complete || 0, color: '#4CAF50' }
-      ];
-      const total = segments.reduce((sum, s) => sum + s.value, 0);
-
-      const legendEl = document.getElementById('tacticalStatusPieLegend');
-      legendEl.innerHTML = segments.map(function(s) {
-        const pct = total > 0 ? Math.round((s.value / total) * 100) : 0;
-        return `<div class="donut-legend-item">
-          <span class="donut-legend-dot" style="background:${s.color};"></span>
-          ${s.label}
-          <span class="donut-legend-pct">${s.value.toLocaleString('id-ID')} (${pct}%)</span>
-        </div>`;
-      }).join('');
-
-      if (total === 0) return;
-
-      tacticalStatusPieChartObj = new Chart(canvas.getContext('2d'), {
-        type: 'pie',
-        data: {
-          labels: segments.map(s => s.label),
-          datasets: [{
-            data: segments.map(s => s.value),
-            backgroundColor: segments.map(s => s.color),
-            borderColor: isDark ? '#171a24' : '#ffffff',
-            borderWidth: 2
-          }]
-        },
-        options: {
-          responsive: true, maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              callbacks: {
-                label: function(ctx) {
-                  const pct = total > 0 ? Math.round((ctx.parsed / total) * 100) : 0;
-                  return ` ${ctx.label}: ${ctx.parsed} (${pct}%)`;
-                }
-              }
-            }
-          }
-        }
-      });
-    }
-
-    function renderKeteranganPivotList(breakdown) {
-      const wrap = document.getElementById('tacticalKeteranganPivotList');
-      if (!breakdown || breakdown.length === 0) {
-        wrap.innerHTML = `<div style="text-align:center;color:var(--text-muted);padding:20px 0;font-size:11px;">Tidak ada data.</div>`;
-        return;
-      }
-
-      wrap.innerHTML = breakdown.map(function(item) {
-        return `
-          <div class="keterangan-pivot-item">
-            <div class="keterangan-pivot-row">
-              <span class="keterangan-pivot-label" title="${escapeHtml(item.keterangan)}">${escapeHtml(item.keterangan)}</span>
-              <span class="keterangan-pivot-value">${item.count} (${item.pct}%)</span>
-            </div>
-            <div class="keterangan-pivot-bar-track">
-              <div class="keterangan-pivot-bar-fill" style="width:${item.pct}%;"></div>
-            </div>
-          </div>`;
-      }).join('');
-    }
-
-    function renderPivotCrossTable(wrapId, pivotObj, rowHeaderLabel, options) {
-      options = options || {};
-      const wrap = document.getElementById(wrapId);
-      if (!wrap) return;
-
-      let statusList = (pivotObj && pivotObj.statusList) || [];
-      const rows     = (pivotObj && pivotObj.rows) || [];
-
-      if (options.onlyColumns && options.onlyColumns.length) {
-        statusList = statusList.filter(function(s) { return options.onlyColumns.indexOf(s) !== -1; });
-      }
-      const showTotalColumn = options.showTotalColumn !== false;
-      const showTotalRow    = options.showTotalRow !== false;
-
-      if (rows.length === 0 || statusList.length === 0) {
-        wrap.innerHTML = `<div style="text-align:center;color:var(--text-muted);padding:24px 0;font-size:11px;">Tidak ada data.</div>`;
-        return;
-      }
-
-      const colTotals = {};
-      statusList.forEach(function(s) { colTotals[s] = 0; });
-      let grandTotal = 0;
-
-      const bodyRowsHtml = rows.map(function(r) {
-        let rowTotal = 0;
-        const cells = statusList.map(function(s) {
-          const v = r[s] || 0;
-          colTotals[s] += v;
-          rowTotal += v;
-          return `<td style="text-align:right;">${v.toLocaleString('id-ID')}</td>`;
-        }).join('');
-        grandTotal += rowTotal;
-        return `<tr>
-          <td style="font-weight:500;">${escapeHtml(r.label)}</td>
-          ${cells}
-          ${showTotalColumn ? `<td style="text-align:right;font-weight:700;color:var(--text-title);">${rowTotal.toLocaleString('id-ID')}</td>` : ''}
-        </tr>`;
-      }).join('');
-
-      let totalRowHtml = '';
-      if (showTotalRow) {
-        const totalRowCells = statusList.map(function(s) {
-          return `<td style="text-align:right;">${colTotals[s].toLocaleString('id-ID')}</td>`;
-        }).join('');
-        totalRowHtml = `
-            <tr class="pivot-total-row">
-              <td>TOTAL</td>
-              ${totalRowCells}
-              ${showTotalColumn ? `<td style="text-align:right;color:var(--accent-color);">${grandTotal.toLocaleString('id-ID')}</td>` : ''}
-            </tr>`;
-      }
-
-      wrap.innerHTML = `
-        <table class="pivot-fixed-cols">
-          <thead>
-            <tr>
-              <th>${escapeHtml(rowHeaderLabel)}</th>
-              ${statusList.map(function(s) { return `<th style="text-align:right;">${escapeHtml(s)}</th>`; }).join('')}
-              ${showTotalColumn ? `<th style="text-align:right;">TOTAL</th>` : ''}
-            </tr>
-          </thead>
-          <tbody>
-            ${bodyRowsHtml}${totalRowHtml}
-          </tbody>
-        </table>`;
-    }
-
-    // Rekap Bulanan CLOSE & COMPLETE — tabel BULAN | TOTAL/BULAN | AVG/HARI.
-    // data = { rows: [{label, total, avgPerDay}], totalAll, avgPerDayAll }
-    // dari getTacticalData() (sumber: Detail Order, kolom AU + AV).
-    // avgPerDay sudah dibulatkan ke atas (roundup) di backend.
-    function renderMonthlyCloseCompleteTable(wrapId, data) {
-      const wrap = document.getElementById(wrapId);
-      if (!wrap) return;
-
-      const rows = (data && data.rows) || [];
-      if (rows.length === 0) {
-        wrap.innerHTML = `<div style="text-align:center;color:var(--text-muted);padding:24px 0;font-size:11px;">Tidak ada data.</div>`;
-        return;
-      }
-
-      const fmtNum = function(n) { return Number(n || 0).toLocaleString('id-ID'); };
-
-      const bodyRowsHtml = rows.map(function(r) {
-        return `<tr>
-          <td style="font-weight:500;">${escapeHtml(r.label)}</td>
-          <td style="text-align:right;">${fmtNum(r.total)}</td>
-          <td style="text-align:right;">${fmtNum(r.avgPerDay)}</td>
-        </tr>`;
-      }).join('');
-
-      const totalRowHtml = `
-        <tr class="pivot-total-row">
-          <td>TOTAL</td>
-          <td style="text-align:right;color:var(--accent-color);">${fmtNum(data.totalAll)}</td>
-          <td style="text-align:right;color:var(--accent-color);">${fmtNum(data.avgPerDayAll)}</td>
-        </tr>`;
-
-      wrap.innerHTML = `
-        <table class="pivot-fixed-cols">
-          <thead>
-            <tr>
-              <th>BULAN</th>
-              <th style="text-align:right;">TOTAL/BULAN</th>
-              <th style="text-align:right;">AVG/HARI</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${bodyRowsHtml}${totalRowHtml}
-          </tbody>
-        </table>`;
-    }
-
-    // Tabel "Perolehan CLOSE & COMPLETE per Service Area" -- inset di
-    // samping tabel Rekap Bulanan CLOSE & COMPLETE, dengan struktur SAMA
-    // PERSIS (kolom TOTAL & AVG/HARI), bedanya baris di sini adalah 17
-    // Service Area (label dipendekkan, mis. "SERVICE AREA BANGKALAN" ->
-    // "BANGKALAN") alih-alih bulan. Filter tanggal & pembagi AVG/HARI-nya
-    // sama dengan tabel Rekap Bulanan, jadi baris TOTAL di kedua tabel
-    // (totalAll & avgPerDayAll) selalu identik.
-    // data = { rows: [{label, total, avgPerDay}], totalAll, avgPerDayAll }
-    // dari getTacticalData().
-    function renderCloseCompleteServiceAreaTable(wrapId, data) {
-      const wrap = document.getElementById(wrapId);
-      if (!wrap) return;
-
-      const rows = (data && data.rows) || [];
-      if (rows.length === 0) {
-        wrap.innerHTML = `<div style="text-align:center;color:var(--text-muted);padding:24px 0;font-size:11px;">Tidak ada data.</div>`;
-        return;
-      }
-
-      const fmtNum   = function(n) { return Number(n || 0).toLocaleString('id-ID'); };
-      const shortSa  = function(label) { return String(label || '').replace(/^SERVICE AREA\s+/i, ''); };
-
-      const bodyRowsHtml = rows.map(function(r) {
-        return `<tr>
-          <td style="font-weight:500;">${escapeHtml(shortSa(r.label))}</td>
-          <td style="text-align:right;">${fmtNum(r.total)}</td>
-          <td style="text-align:right;">${fmtNum(r.avgPerDay)}</td>
-        </tr>`;
-      }).join('');
-
-      const totalRowHtml = `
-        <tr class="pivot-total-row">
-          <td>TOTAL</td>
-          <td style="text-align:right;color:var(--accent-color);">${fmtNum(data.totalAll)}</td>
-          <td style="text-align:right;color:var(--accent-color);">${fmtNum(data.avgPerDayAll)}</td>
-        </tr>`;
-
-      wrap.innerHTML = `
-        <table class="pivot-fixed-cols">
-          <thead>
-            <tr>
-              <th>SERVICE AREA</th>
-              <th style="text-align:right;">TOTAL</th>
-              <th style="text-align:right;">AVG/HARI</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${bodyRowsHtml}${totalRowHtml}
-          </tbody>
-        </table>`;
-    }
-
-    // Chart tren TOTAL CLOSE + COMPLETE per bulan, berdampingan dengan tabel
-    // Rekap Bulanan di atas. Sumber data sama persis (response.monthlyCloseComplete).
-    let tacticalMonthlyCloseCompleteChartObj = null;
-    function buildMonthlyCloseCompleteChart(data) {
-      const canvas = document.getElementById('tacticalMonthlyCloseCompleteChart');
-      const rows = (data && data.rows) || [];
-      if (!canvas || rows.length === 0) return;
-      if (tacticalMonthlyCloseCompleteChartObj) tacticalMonthlyCloseCompleteChartObj.destroy();
-
-      const isDark     = document.body.getAttribute('data-theme') === 'dark';
-      const labelColor = isDark ? '#9ca3af' : '#64748b';
-      const gridColor  = isDark ? 'rgba(55,65,81,0.4)' : 'rgba(226,232,240,0.6)';
-
-      tacticalMonthlyCloseCompleteChartObj = new Chart(canvas.getContext('2d'), {
-        type: 'line',
-        data: {
-          labels: rows.map(r => r.label),
-          datasets: [{
-            label: 'Total Close + Complete',
-            data: rows.map(r => r.total),
-            borderColor: '#1F6FD1',
-            backgroundColor: 'rgba(31,111,209,0.15)',
-            pointBackgroundColor: '#1F6FD1',
-            pointRadius: 3,
-            borderWidth: 2,
-            fill: true,
-            tension: 0.3
-          }]
-        },
-        options: {
-          responsive: true, maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: {
-            x: { grid: { display: false }, ticks: { color: labelColor, font: { size: 10 } } },
-            y: { grid: { color: gridColor }, ticks: { color: labelColor, font: { size: 10 }, precision: 0 }, beginAtZero: true }
-          }
-        }
-      });
-    }
-
-    // ── Filter tahun untuk chart "Tren Total Close + Complete per Bulan" ──
-    // Label baris formatnya "Agu 2025", "Sep 2025", dst -- 4 digit terakhir
-    // adalah tahun, dipakai untuk mengisi opsi dropdown & memfilter data.
-    let tacMonthlyYearFilterValue = 'all';
-
-    function populateMonthlyCloseCompleteYearFilter(data) {
-      const select = document.getElementById('tacMonthlyYearFilter');
-      if (!select) return;
-      const rows = (data && data.rows) || [];
-
-      const years = Array.from(new Set(rows.map(function(r) {
-        return String(r.label || '').trim().slice(-4);
-      }).filter(function(y) { return /^\d{4}$/.test(y); }))).sort();
-
-      const prevValue = select.value || 'all';
-      select.innerHTML = '<option value="all">Semua Tahun</option>' +
-        years.map(function(y) { return `<option value="${y}">${y}</option>`; }).join('');
-
-      // Pertahankan pilihan tahun sebelumnya kalau masih ada di data baru.
-      select.value = years.indexOf(prevValue) !== -1 ? prevValue : 'all';
-      tacMonthlyYearFilterValue = select.value;
-    }
-
-    function applyMonthlyCloseCompleteYearFilter(year) {
-      tacMonthlyYearFilterValue = year || 'all';
-      const fullRows = (lastSavedTacticalMonthlyCloseComplete && lastSavedTacticalMonthlyCloseComplete.rows) || [];
-
-      const filteredRows = tacMonthlyYearFilterValue === 'all'
-        ? fullRows
-        : fullRows.filter(function(r) { return String(r.label || '').trim().slice(-4) === tacMonthlyYearFilterValue; });
-
-      buildMonthlyCloseCompleteChart({ rows: filteredRows });
-    }
-
-    // ── Kartu "Presensi Teknisi" ──
-    // Menampilkan snapshot presensi hari ini: BELUM ABSEN | MASUK/LIBUR/CUTI/
-    // SAKIT/TOTAL (grup STATUS PRESENSI) | % PERSEN.
-    // Sumber data: response.presensiTeknisi dari fetchTacticalDataFromServer().
-    // TODO backend (web_app.gs): tambahkan fungsi (mis. getPresensiTeknisiData)
-    // yang mengembalikan objek { belumAbsen, masuk, libur, cuti, sakit, total, pctPersen }
-    // lalu sertakan sebagai response.presensiTeknisi pada endpoint tactical.
-    function renderPresensiTeknisiTable(wrapId, data) {
-      const wrap = document.getElementById(wrapId);
-      if (!wrap) return;
-
-      if (!data) {
-        wrap.innerHTML = `<div style="text-align:center;color:var(--text-muted);padding:20px 10px;font-size:10.5px;line-height:1.5;">
-          Data presensi belum tersedia dari backend.<br>
-          Tambahkan <code>presensiTeknisi</code> pada response tactical di <code>web_app.gs</code>.
-        </div>`;
-        return;
-      }
-
-      const fmt = function(n) { return Number(n || 0).toLocaleString('id-ID'); };
-
-      wrap.innerHTML = `
-        <table class="pivot-grouped-table">
-          <thead>
-            <tr><th colspan="7" style="text-align:center;">PRESENSI KEHADIRAN TEKNISI HARI INI</th></tr>
-            <tr>
-              <th rowspan="2" style="vertical-align:middle;">BELUM<br>ABSEN</th>
-              <th colspan="5">STATUS PRESENSI</th>
-              <th rowspan="2" style="vertical-align:middle;">% PERSEN</th>
-            </tr>
-            <tr>
-              <th>MASUK</th><th>LIBUR</th><th>CUTI</th><th>SAKIT</th><th>TOTAL</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td style="text-align:center;font-weight:700;color:var(--danger-color);">${fmt(data.belumAbsen)}</td>
-              <td style="text-align:center;">${fmt(data.masuk)}</td>
-              <td style="text-align:center;">${fmt(data.libur)}</td>
-              <td style="text-align:center;">${fmt(data.cuti)}</td>
-              <td style="text-align:center;">${fmt(data.sakit)}</td>
-              <td style="text-align:center;font-weight:700;">${fmt(data.total)}</td>
-              <td style="text-align:center;font-weight:700;color:var(--accent-color);">${data.pctPersen || 0}%</td>
-            </tr>
-          </tbody>
-        </table>`;
-    }
-
-    function renderKebutuhanOntTable(wrapId, data) {
-      const wrap = document.getElementById(wrapId);
-      if (!wrap) return;
-
-      if (!data || data.length === 0) {
-        wrap.innerHTML = `<div style="text-align:center;color:var(--text-muted);padding:24px 0;font-size:11px;">Tidak ada data.</div>`;
-        return;
-      }
-
-      const grandTotal   = data.reduce(function(sum, d) { return sum + (d.count   || 0); }, 0);
-      const grandStockWh = data.reduce(function(sum, d) { return sum + (d.stockWh || 0); }, 0);
-      const grandDeviasi = grandStockWh - grandTotal;
-      const deviasiColorOf = function(v) { return v < 0 ? 'var(--danger-color)' : (v > 0 ? 'var(--success-color)' : 'var(--text-main)'); };
-
-      const rowsHtml = data.map(function(d) {
-        return `<tr>
-          <td>${escapeHtml(d.keterangan)}</td>
-          <td style="text-align:right;font-weight:600;">${(d.count || 0).toLocaleString('id-ID')}</td>
-          <td style="text-align:right;color:var(--text-muted);">${d.pct}%</td>
-          <td style="text-align:right;font-weight:600;">${(d.stockWh || 0).toLocaleString('id-ID')}</td>
-          <td style="text-align:right;color:var(--text-muted);">${d.pctStockWh || 0}%</td>
-          <td style="text-align:right;font-weight:700;color:${deviasiColorOf(d.deviasi || 0)};">${(d.deviasi || 0).toLocaleString('id-ID')}</td>
-        </tr>`;
-      }).join('');
-
-      wrap.innerHTML = `
-        <table>
-          <thead>
-            <tr>
-              <th>PRODUK ONT</th>
-              <th style="text-align:right;">KEBUTUHAN</th>
-              <th style="text-align:right;">PERSEN %</th>
-              <th style="text-align:right;">STOCK WH</th>
-              <th style="text-align:right;">PERSEN %</th>
-              <th style="text-align:right;">DEVIASI</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${rowsHtml}
-            <tr class="pivot-total-row">
-              <td>TOTAL</td>
-              <td style="text-align:right;color:var(--accent-color);">${grandTotal.toLocaleString('id-ID')}</td>
-              <td style="text-align:right;">100%</td>
-              <td style="text-align:right;color:var(--accent-color);">${grandStockWh.toLocaleString('id-ID')}</td>
-              <td style="text-align:right;">100%</td>
-              <td style="text-align:right;font-weight:700;color:${deviasiColorOf(grandDeviasi)};">${grandDeviasi.toLocaleString('id-ID')}</td>
-            </tr>
-          </tbody>
-        </table>`;
-    }
-
-    // Tabel: Pivot Run Rate 7 Hari Terakhir per Service Area — rows =
-    // SERVICE_AREA_LIST (sama dengan Pivot Stock ONT per Service Area),
-    // columns = 7 hari terakhir (sama persis dengan chart "Run Rate 7 Hari
-    // Terakhir"), nilai = Actual (Close + Complete) per hari per Service
-    // Area. Baris TARGET/HARI di bawah GRAND TOTAL memakai target harian
-    // yang sama dengan garis Target di chart-nya, untuk pembanding cepat.
-    /* ── TABEL: PIVOT RUN RATE 7 HARI TERAKHIR PER SERVICE AREA ──
-       Header 2 baris mengikuti layout yang diminta user:
-       SERVICE AREA | SISA ORDER (Ticket Created/Ticket Uncreated/Total) |
-       TECHNICIAN PRESENCE (On Duty/Off Duty/Total) | TANGGAL 7 HARI
-       TERAKHIR (7 tanggal + Total).
-       Kolom TECHNICIAN PRESENCE masih PLACEHOLDER KOSONG — sumber datanya
-       belum tersedia. SISA ORDER & tanggal 7 hari terakhir sudah live dari
-       server (getServiceAreaWorkOrderData -> runRatePerServiceArea). */
-    function renderRunRateServiceAreaTable(wrapId, data) {
-      const wrap = document.getElementById(wrapId);
-      if (!wrap) return;
-
-      const dayLabels  = (data && data.dayLabels) || [];
-      const rows       = (data && data.rows) || [];
-      const grandTotal = data && data.grandTotal;
-
-      if (dayLabels.length === 0 || rows.length === 0) {
-        wrap.innerHTML = `<div style="text-align:center;color:var(--text-muted);padding:24px 0;font-size:11px;">Tidak ada data.</div>`;
-        return;
-      }
-
-      const fmt = function(n) { return Math.round(n || 0).toLocaleString('id-ID'); };
-      const devColor = function(v) { return v < 0 ? 'var(--danger-color)' : (v > 0 ? 'var(--success-color)' : 'var(--text-main)'); };
-      // Merah kalau nilainya 0, hijau kalau bukan 0 — khusus dipakai untuk
-      // kolom TANGGAL 7 HARI TERAKHIR (termasuk kolom TOTAL-nya).
-      const zeroColor = function(v) { return (Math.round(v || 0) === 0) ? 'var(--danger-color)' : 'var(--success-color)'; };
-
-      function rowHtml(r, isTotalRow) {
-        const labelCell = isTotalRow
-          ? `<td class="group-divider">GRAND TOTAL</td>`
-          : `<td class="group-divider" style="font-weight:500;">${escapeHtml(r.label)}</td>`;
-
-        const dayCells = dayLabels.map(function(d) {
-          const v = r.days[d.key];
-          return `<td style="text-align:right;font-weight:600;color:${zeroColor(v)};">${fmt(v)}</td>`;
-        }).join('');
-
-        const so   = r.sisaOrder          || { ticketCreated: 0, ticketUncreated: 0, total: 0, pctPersen: 0 };
-        const pres = r.technicianPresence || { onDuty: 0, offDuty: 0, total: 0, pctPersen: 0 };
-        const keb  = r.kebutuhan          || { needs: 0, stock: 0, deviasi: 0, pctPersen: 0 };
-
-        return `<tr${isTotalRow ? ' class="pivot-total-row"' : ''}>
-          ${labelCell}
-          <td style="text-align:right;">${fmt(so.ticketCreated)}</td>
-          <td style="text-align:right;">${fmt(so.ticketUncreated)}</td>
-          <td style="text-align:right;font-weight:700;">${fmt(so.total)}</td>
-          <td class="group-divider" style="text-align:right;font-weight:700;color:var(--accent-color);">${so.pctPersen}%</td>
-          <td style="text-align:right;">${fmt(pres.onDuty)}</td>
-          <td style="text-align:right;">${fmt(pres.offDuty)}</td>
-          <td style="text-align:right;font-weight:700;">${fmt(pres.total)}</td>
-          <td class="group-divider" style="text-align:right;font-weight:700;color:var(--accent-color);">${pres.pctPersen}%</td>
-          <td style="text-align:right;">${fmt(keb.needs)}</td>
-          <td style="text-align:right;">${fmt(keb.stock)}</td>
-          <td style="text-align:right;font-weight:600;color:${devColor(keb.deviasi)};">${fmt(keb.deviasi)}</td>
-          <td class="group-divider" style="text-align:right;font-weight:700;color:var(--accent-color);">${keb.pctPersen}%</td>
-          ${dayCells}
-          <td style="text-align:right;font-weight:700;color:${zeroColor(r.total)};">${fmt(r.total)}</td>
-        </tr>`;
-      }
-
-      const bodyRowsHtml = rows.map(function(r) { return rowHtml(r, false); }).join('');
-
-      const gt = grandTotal || {
-        days: {}, total: 0,
-        sisaOrder: { ticketCreated: 0, ticketUncreated: 0, total: 0, pctPersen: 0 },
-        technicianPresence: { onDuty: 0, offDuty: 0, total: 0, pctPersen: 0 },
-        kebutuhan: { needs: 0, stock: 0, deviasi: 0, pctPersen: 0 }
-      };
-      const totalRowHtml = rowHtml(gt, true);
-
-      const dateColWidth = 5.39;
-      const dateColsHtml = dayLabels.map(function() { return `<col style="width:${dateColWidth}%">`; }).join('');
-      const dateHeaderHtml = dayLabels.map(function(d) {
-        return `<th style="text-align:right;">${escapeHtml(d.label)}</th>`;
-      }).join('');
-
-      wrap.innerHTML = `
-        <table class="pivot-grouped-table">
-          <colgroup>
-            <col style="width:12%">
-            <col style="width:4.79%"><col style="width:5.39%"><col style="width:3.59%"><col style="width:3.59%">
-            <col style="width:3.59%"><col style="width:3.59%"><col style="width:3.59%"><col style="width:3.59%">
-            <col style="width:3.59%"><col style="width:3.59%"><col style="width:4.19%"><col style="width:3.59%">
-            ${dateColsHtml}
-            <col style="width:3.59%">
-          </colgroup>
-          <thead>
-            <tr>
-              <th rowspan="2" class="group-divider" style="vertical-align:middle;">SERVICE AREA</th>
-              <th colspan="4" class="group-divider">SISA ORDER</th>
-              <th colspan="4" class="group-divider">TECHNICIAN PRESENCE</th>
-              <th colspan="4" class="group-divider">KEBUTUHAN ONT</th>
-              <th colspan="${dayLabels.length + 1}">TANGGAL 7 HARI TERAKHIR</th>
-            </tr>
-            <tr>
-              <th>TICKET CREATED</th>
-              <th>TICKET UNCREATED</th>
-              <th>TOTAL</th>
-              <th class="group-divider">% PERSEN</th>
-              <th>ON DUTY</th>
-              <th>OFF DUTY</th>
-              <th>TOTAL</th>
-              <th class="group-divider">% PERSEN</th>
-              <th>NEEDS</th>
-              <th>STOCK</th>
-              <th>DEVIASI</th>
-              <th class="group-divider">% PERSEN</th>
-              ${dateHeaderHtml}
-              <th>TOTAL</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${bodyRowsHtml}${totalRowHtml}
-          </tbody>
-        </table>`;
-    }
-
-    // ── CHART: Run Rate — Actual (Close + Complete) vs Target PER SERVICE AREA ──
-    // Beda dari chart Run Rate di halaman Tactical (selalu gabungan semua
-    // Service Area, 7 hari terakhir, target 300/hari), chart ini bisa
-    // di-filter ke SATU Service Area (atau "Semua Service Area"), rentang
-    // tanggalnya bebas dipilih, dan targetnya 22/hari (SERVICE_AREA_CHART_TARGET_PER_DAY
-    // di Code.gs). Query-nya dilakukan di SERVER (getServiceAreaRunRateChartData)
-    // supaya rentang tanggal tidak dibatasi oleh data yang kebetulan sudah
-    // ke-fetch di client.
-    function initServiceAreaChartFilter() {
-      // Default rentang tanggal: 7 hari terakhir (pakai tanggal LOKAL, bukan
-      // toISOString() yang berbasis UTC, supaya tidak geser 1 hari).
-      const localDateStr = function(d) {
-        const y = d.getFullYear();
-        const m = String(d.getMonth() + 1).padStart(2, '0');
-        const day = String(d.getDate()).padStart(2, '0');
-        return `${y}-${m}-${day}`;
-      };
-      const today = new Date();
-      const start = new Date(today.getTime() - 6 * 24 * 60 * 60 * 1000);
-
-      const startInput = document.getElementById('saChartStartDate');
-      const endInput   = document.getElementById('saChartEndDate');
-      if (startInput) startInput.value = localDateStr(start);
-      if (endInput)   endInput.value   = localDateStr(today);
-
-      fetchServiceAreaRunRateChart();
-    }
-
-    function fetchServiceAreaRunRateChart() {
-      const startInput = document.getElementById('saChartStartDate');
-      const endInput   = document.getElementById('saChartEndDate');
-      const btn        = document.getElementById('btnApplySaChart');
-      if (!startInput || !endInput) return;
-
-      if (btn) { btn.disabled = true; btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Memuat...`; }
-
-      google.script.run
-        .withSuccessHandler(function(response) {
-          if (btn) { btn.disabled = false; btn.innerHTML = `<i class="fa-solid fa-magnifying-glass"></i> Terapkan`; }
-          lastSavedSaRunRateChartData = response.chartData;
-          lastSavedSaRunRateTarget    = response.target;
-          lastSavedSaRunRateTargetPerDay = response.targetPerDay;
-          lastSavedSaRunRateDayCount     = response.dayCount;
-          buildSaRunRateChart(response.chartData, response.target, response.targetPerDay, response.dayCount);
-        })
-        .withFailureHandler(function(err) {
-          if (btn) { btn.disabled = false; btn.innerHTML = `<i class="fa-solid fa-magnifying-glass"></i> Terapkan`; }
-          console.error('Gagal mengambil chart Run Rate Service Area:', err.message);
-        })
-        .getServiceAreaRunRateChartData(startInput.value, endInput.value);
-    }
-
-    function buildSaRunRateChart(data, target, targetPerDay, dayCount) {
-      const canvas = document.getElementById('saRunRateChart');
-      if (!canvas || !data || data.length === 0) return;
-      if (saRunRateChartObj) saRunRateChartObj.destroy();
-
-      const isDark     = document.body.getAttribute('data-theme') === 'dark';
-      const labelColor = isDark ? '#9ca3af' : '#64748b';
-      const gridColor  = isDark ? 'rgba(55,65,81,0.4)' : 'rgba(226,232,240,0.6)';
-      const targetVal  = target || (data[0] && data[0].target) || 0;
-      const maxVal     = Math.max(targetVal, ...data.map(function(i) { return i.actual || 0; }));
-
-      const targetLabel = (targetPerDay && dayCount)
-        ? `Target (${targetPerDay}/hari \u00d7 ${dayCount} hari = ${targetVal})`
-        : `Target (${targetVal})`;
-
-      // Label sumbu X dipersingkat — hilangkan prefix "SERVICE AREA " supaya
-      // tidak terlalu panjang/miring di bawah chart (mis. "SERVICE AREA
-      // BANGKALAN" -> "BANGKALAN"). Nama lengkap tetap dipakai di data.label
-      // untuk keperluan lain (mis. tooltip di bawah tetap pakai label singkat
-      // ini juga, konsisten dengan sumbu X).
-      const shortLabels = data.map(function(i) {
-        return String(i.label || '').replace(/^SERVICE AREA\s+/i, '');
-      });
-
-      saRunRateChartObj = new Chart(canvas.getContext('2d'), {
-        data: {
-          labels: shortLabels,
-          datasets: [
-            {
-              type: 'bar',
-              label: 'Actual (Close + Complete)',
-              data: data.map(function(i) { return i.actual; }),
-              backgroundColor: '#1F6FD1',
-              borderRadius: 3,
-              maxBarThickness: 34,
-              order: 2
-            },
-            {
-              type: 'line',
-              label: targetLabel,
-              data: data.map(function(i) { return i.target; }),
-              borderColor: '#ED0226',
-              borderDash: [6, 4],
-              borderWidth: 2,
-              pointRadius: 0,
-              fill: false,
-              tension: 0,
-              order: 1
-            }
-          ]
-        },
-        plugins: [makeBarValueLabelPlugin(0)],
-        options: {
-          responsive: true, maintainAspectRatio: false,
-          plugins: {
-            legend: { display: true, position: 'top', labels: { color: labelColor, font: { size: 10.5 }, boxWidth: 10, usePointStyle: true } }
-          },
-          scales: {
-            x: { grid: { display: false }, ticks: { color: labelColor, font: { size: 10 } } },
-            y: { grid: { color: gridColor }, ticks: { color: labelColor, font: { size: 10 }, precision: 0 }, beginAtZero: true, suggestedMax: Math.ceil(maxVal * 1.2) || 1 }
-          }
-        }
-      });
-    }
-
-
-    function applyTacticalSearchFilter(resetPage) {
-      if (resetPage === undefined) resetPage = true;
-      const query = document.getElementById('tacSearchInput').value.trim().toLowerCase();
-      const clearBtn = document.getElementById('tacSearchClearBtn');
-      clearBtn.classList.toggle('show', query.length > 0);
-
-      let filtered = activeTacticalRows;
-      if (query) {
-        filtered = activeTacticalRows.filter(function(row) {
-          return [
-            row.serviceArea, row.namaHsa, row.sto, row.groupCaring,
-            row.noInet, row.statusTactical, row.keteranganTactical, row.tanggalTactical
-          ].some(function(v) { return String(v || '').toLowerCase().includes(query); });
-        });
-      }
-
-      if (resetPage) currentTacticalPage = 1;
-
-      renderTacticalRows(filtered, query);
-    }
-
-    function clearTacticalSearchFilter() {
-      const input = document.getElementById('tacSearchInput');
-      input.value = '';
-      input.focus();
-      applyTacticalSearchFilter(true);
-    }
-
-    function changeTacticalPageSize(val) {
-      tacticalPageSize = parseInt(val, 10) || 10;
-      currentTacticalPage = 1;
-      applyTacticalSearchFilter(false);
-    }
-
-    function goToTacticalPage(page) {
-      currentTacticalPage = page;
-      applyTacticalSearchFilter(false);
-    }
-
-    function renderTacticalPaginationControls(totalRows, totalPages) {
-      const bar = document.getElementById('tacPaginationBar');
-      if (totalRows === 0) { bar.style.display = 'none'; return; }
-      bar.style.display = 'flex';
-
-      const startIdx = (currentTacticalPage - 1) * tacticalPageSize + 1;
-      const endIdx   = Math.min(currentTacticalPage * tacticalPageSize, totalRows);
-
-      document.getElementById('tacPaginationInfo').innerText = `Menampilkan ${startIdx}–${endIdx} dari ${totalRows} data`;
-      document.getElementById('tacPaginationCurrent').innerText = `${currentTacticalPage} / ${totalPages}`;
-      document.getElementById('tacBtnPrevPage').disabled = currentTacticalPage <= 1;
-      document.getElementById('tacBtnNextPage').disabled = currentTacticalPage >= totalPages;
-    }
-
-    function renderTacticalRows(data, query) {
-      const tbody = document.getElementById('tactical-rows-target');
-
-      if (!data || data.length === 0) {
-        currentTacticalPage = 1;
-        let icon = 'fa-inbox';
-        let emptyMsg = 'Tidak ada data tactical.';
-        if (query) {
-          icon = 'fa-magnifying-glass';
-          emptyMsg = `Tidak ada data yang cocok dengan pencarian "${escapeHtml(query)}".`;
-        }
-        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:40px 20px;color:var(--text-muted);">
-          <i class="fa-solid ${icon}" style="font-size:22px;opacity:0.35;display:block;margin-bottom:10px;"></i>
-          ${emptyMsg}
-        </td></tr>`;
-        renderTacticalPaginationControls(0, 0);
-        return;
-      }
-
-      const totalPages = Math.max(1, Math.ceil(data.length / tacticalPageSize));
-      if (currentTacticalPage > totalPages) currentTacticalPage = totalPages;
-      if (currentTacticalPage < 1) currentTacticalPage = 1;
-      const startIdx = (currentTacticalPage - 1) * tacticalPageSize;
-      const pageData = data.slice(startIdx, startIdx + tacticalPageSize);
-
-      const rowsHtml = pageData.map(function(row) {
-        let badgeClass = "badge lainnya";
-        if (row.statusTactical === "OPEN")     badgeClass = "badge open";
-        if (row.statusTactical === "ASSIGN")   badgeClass = "badge assign";
-        if (row.statusTactical === "KENDALA")  badgeClass = "badge pending";
-        if (row.statusTactical === "CANCEL")   badgeClass = "badge cancel";
-        if (row.statusTactical === "CLOSE")    badgeClass = "badge close";
-        if (row.statusTactical === "COMPLETE") badgeClass = "badge solved";
-
-        return `
-          <tr>
-            <td>${escapeHtml(row.serviceArea)||'-'}</td>
-            <td>${escapeHtml(row.namaHsa)||'-'}</td>
-            <td style="color:var(--accent-color);"><i class="fa-solid fa-location-dot" style="font-size:10px;"></i> ${escapeHtml(row.sto)||'-'}</td>
-            <td>${escapeHtml(row.groupCaring)||'-'}</td>
-            <td>${escapeHtml(row.noInet)||'-'}</td>
-            <td><span class="${badgeClass}">${escapeHtml(row.statusTactical)||'-'}</span></td>
-            <td style="max-width:220px;white-space:normal;color:var(--text-muted);">${escapeHtml(row.keteranganTactical)||'-'}</td>
-            <td>${escapeHtml(row.tanggalTactical)||'-'}</td>
-          </tr>`;
-      });
-
-      tbody.innerHTML = rowsHtml.join("");
-      renderTacticalPaginationControls(data.length, totalPages);
-    }
-
-    /* ── TABEL: PIVOT SERVICE AREA — PRESENSI + KEBUTUHAN ONT + STATUS ORDER ──
-       Header 3 baris (grouped) mengikuti layout yang diminta user:
-       SERVICE AREA | PRESENSI KEHADIRAN TEKNISI HARI INI (STATUS PRESENSI:
-       Masuk/Libur/Cuti/Sakit/Total + % PERSEN) | KEBUTUHAN ONT (Dual Band &
-       Premium, masing-masing Needs/Stock/Deviasi) | SISA ORDER (Open/Assign/
-       Total) | ORDER SELESAI (Kendala/Cancel/Close/Complete/Total) | TOTAL ORDER |
-       % PERSEN.
-       Kolom PRESENSI masih PLACEHOLDER KOSONG (proses rekap data presensi
-       belum tersedia) — begitu datanya siap, tinggal isi field presensi di
-       objek row dari server, lalu render di sini.
-       Kebutuhan ONT & Status Order datanya sudah live dari server
-       (getServiceAreaWorkOrderData: pivot.rows & pivot.grandTotal). */
-    function renderServiceAreaPivotTable(wrapId, pivotObj) {
-      const wrap = document.getElementById(wrapId);
-      if (!wrap) return;
-
-      const rows       = (pivotObj && pivotObj.rows) || [];
-      const grandTotal = pivotObj && pivotObj.grandTotal;
-
-      if (rows.length === 0) {
-        wrap.innerHTML = `<div style="text-align:center;color:var(--text-muted);padding:24px 0;font-size:11px;">Tidak ada data.</div>`;
-        return;
-      }
-
-      const fmt = function(n) { return Math.round(n || 0).toLocaleString('id-ID'); };
-      const devColor = function(v) { return v < 0 ? 'var(--danger-color)' : (v > 0 ? 'var(--success-color)' : 'var(--text-main)'); };
-
-      function rowHtml(r, isTotalRow) {
-        const labelCell = isTotalRow
-          ? `<td class="group-divider">GRAND TOTAL</td>`
-          : `<td class="group-divider" style="font-weight:500;">${escapeHtml(r.label)}</td>`;
-
-        const pres = r.presensi || { belumAbsen: 0, masuk: 0, libur: 0, cuti: 0, sakit: 0, total: 0, pctPersen: 0 };
-
-        return `<tr${isTotalRow ? ' class="pivot-total-row"' : ''}>
-          ${labelCell}
-          <td style="text-align:right;">${fmt(pres.belumAbsen)}</td>
-          <td style="text-align:right;">${fmt(pres.masuk)}</td>
-          <td style="text-align:right;">${fmt(pres.libur)}</td>
-          <td style="text-align:right;">${fmt(pres.cuti)}</td>
-          <td style="text-align:right;">${fmt(pres.sakit)}</td>
-          <td style="text-align:right;font-weight:700;">${fmt(pres.total)}</td>
-          <td class="group-divider" style="text-align:right;font-weight:700;color:var(--accent-color);">${pres.pctPersen}%</td>
-          <td style="text-align:right;">${fmt(r.kebutuhan.dualBand.needs)}</td>
-          <td style="text-align:right;">${fmt(r.kebutuhan.dualBand.stock)}</td>
-          <td class="group-divider" style="text-align:right;font-weight:600;color:${devColor(r.kebutuhan.dualBand.deviasi)};">${fmt(r.kebutuhan.dualBand.deviasi)}</td>
-          <td style="text-align:right;">${fmt(r.kebutuhan.premium.needs)}</td>
-          <td style="text-align:right;">${fmt(r.kebutuhan.premium.stock)}</td>
-          <td class="group-divider" style="text-align:right;font-weight:600;color:${devColor(r.kebutuhan.premium.deviasi)};">${fmt(r.kebutuhan.premium.deviasi)}</td>
-          <td style="text-align:right;">${fmt(r.sisaOrder.open)}</td>
-          <td style="text-align:right;">${fmt(r.sisaOrder.assign)}</td>
-          <td class="group-divider" style="text-align:right;font-weight:700;">${fmt(r.sisaOrder.total)}</td>
-          <td style="text-align:right;">${fmt(r.orderSelesai.kendala)}</td>
-          <td style="text-align:right;">${fmt(r.orderSelesai.cancel)}</td>
-          <td style="text-align:right;">${fmt(r.orderSelesai.close)}</td>
-          <td style="text-align:right;">${fmt(r.orderSelesai.complete)}</td>
-          <td class="group-divider" style="text-align:right;font-weight:700;">${fmt(r.orderSelesai.total)}</td>
-          <td class="group-divider" style="text-align:right;font-weight:700;color:var(--accent-color);">${fmt(r.totalOrder)}</td>
-          <td style="text-align:right;font-weight:700;color:var(--accent-color);">${r.pctPersen}%</td>
-        </tr>`;
-      }
-
-      const bodyRowsHtml = rows.map(function(r) { return rowHtml(r, false); }).join('');
-
-      const gt = grandTotal || {
-        sisaOrder: { open: 0, assign: 0, total: 0 },
-        orderSelesai: { kendala: 0, cancel: 0, close: 0, complete: 0, total: 0 },
-        totalOrder: 0, pctPersen: 0,
-        kebutuhan: { dualBand: { needs: 0, stock: 0, deviasi: 0 }, premium: { needs: 0, stock: 0, deviasi: 0 } }
-      };
-      const totalRowHtml = rowHtml(gt, true);
-
-      wrap.innerHTML = `
-        <table class="pivot-grouped-table">
-          <colgroup>
-            <col style="width:16%">
-            <col style="width:4.24%">
-            <col style="width:3.53%"><col style="width:3.53%"><col style="width:3.53%"><col style="width:3.53%"><col style="width:3.53%">
-            <col style="width:4.24%">
-            <col style="width:3.53%"><col style="width:3.53%"><col style="width:4.24%">
-            <col style="width:3.53%"><col style="width:3.53%"><col style="width:4.24%">
-            <col style="width:3.53%"><col style="width:3.53%"><col style="width:3.53%"><col style="width:3.53%">
-            <col style="width:4.24%"><col style="width:3.53%"><col style="width:4.94%"><col style="width:3.53%">
-            <col style="width:4.24%">
-            <col style="width:4.2%">
-          </colgroup>
-          <thead>
-            <tr>
-              <th rowspan="3" class="group-divider" style="vertical-align:middle;">SERVICE AREA</th>
-              <th colspan="7">PRESENSI KEHADIRAN TEKNISI HARI INI</th>
-              <th colspan="6" class="group-divider">KEBUTUHAN ONT</th>
-              <th colspan="3">SISA ORDER</th>
-              <th colspan="5" class="group-divider">ORDER SELESAI</th>
-              <th rowspan="3" class="group-divider" style="vertical-align:middle;">TOTAL ORDER</th>
-              <th rowspan="3" style="vertical-align:middle;">% PERSEN</th>
-            </tr>
-            <tr>
-              <th rowspan="2" style="vertical-align:middle;">BELUM ABSEN</th>
-              <th colspan="5">STATUS PRESENSI</th>
-              <th rowspan="2" class="group-divider" style="vertical-align:middle;">% PERSEN</th>
-              <th colspan="3">DUAL BAND</th>
-              <th colspan="3" class="group-divider">PREMIUM</th>
-              <th rowspan="2" style="vertical-align:middle;">OPEN</th>
-              <th rowspan="2" style="vertical-align:middle;">ASSIGN</th>
-              <th rowspan="2" class="group-divider" style="vertical-align:middle;">TOTAL</th>
-              <th rowspan="2" style="vertical-align:middle;">KENDALA</th>
-              <th rowspan="2" style="vertical-align:middle;">CANCEL</th>
-              <th rowspan="2" style="vertical-align:middle;">CLOSE</th>
-              <th rowspan="2" style="vertical-align:middle;">COMPLETE</th>
-              <th rowspan="2" class="group-divider" style="vertical-align:middle;">TOTAL</th>
-            </tr>
-            <tr>
-              <th>MASUK</th>
-              <th>LIBUR</th>
-              <th>CUTI</th>
-              <th>SAKIT</th>
-              <th>TOTAL</th>
-              <th>NEEDS</th>
-              <th>STOCK</th>
-              <th class="group-divider">DEVIASI</th>
-              <th>NEEDS</th>
-              <th>STOCK</th>
-              <th class="group-divider">DEVIASI</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${bodyRowsHtml}${totalRowHtml}
-          </tbody>
-        </table>`;
-    }
-
-    function forceRefreshWorkOrderData() {
-      document.querySelector('.btn-refresh').innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Loading...`;
-      fetchWorkOrderDataFromServer();
-    }
-
-    function fetchWorkOrderDataFromServer() {
-      if (isFetchingWorkOrder) return;
-      isFetchingWorkOrder = true;
-
-      const tbody = document.getElementById('wo-rows-target');
-      if (!workOrderLoadedOnce) {
-        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--text-muted); padding:40px 20px;">
-          <i class="fa-solid fa-spinner fa-spin" style="font-size:20px; display:block; margin-bottom:10px; opacity:0.6;"></i>
-          Memuat data work order...
-        </td></tr>`;
-      }
-
-      google.script.run
-        .withSuccessHandler(function(response) {
-          isFetchingWorkOrder = false;
-          workOrderLoadedOnce = true;
-          const btn = document.querySelector('.btn-refresh');
-          if (btn) btn.innerHTML = `<i class="fa-solid fa-rotate"></i> Refresh Data`;
-
-          renderServiceAreaPivotTable('workOrderPivotTableWrap', response.pivot);
-          renderRunRateServiceAreaTable('tacticalRunRateServiceAreaTableWrap', response.runRatePerServiceArea);
-
-          if (!saChartFilterInitialized) {
-            initServiceAreaChartFilter();
-            saChartFilterInitialized = true;
-          }
-
-          activeWorkOrderRows = response.tableData || [];
-          applyWorkOrderSearchFilter(false);
-        })
-        .withFailureHandler(function(err) {
-          isFetchingWorkOrder = false;
-          const btn = document.querySelector('.btn-refresh');
-          if (btn) btn.innerHTML = `<i class="fa-solid fa-rotate"></i> Refresh Data`;
-          console.error('Gagal mengambil data work order:', err.message);
-          tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:40px 20px;color:var(--danger-color);">
-            <i class="fa-solid fa-triangle-exclamation" style="font-size:22px;opacity:0.6;display:block;margin-bottom:10px;"></i>
-            Gagal memuat data work order: ${escapeHtml(err.message)}
-          </td></tr>`;
-        })
-        .getServiceAreaWorkOrderData();
-    }
-
-    function applyWorkOrderSearchFilter(resetPage) {
-      if (resetPage === undefined) resetPage = true;
-      const query = document.getElementById('woSearchInput').value.trim().toLowerCase();
-      const clearBtn = document.getElementById('woSearchClearBtn');
-      clearBtn.classList.toggle('show', query.length > 0);
-
-      let filtered = activeWorkOrderRows;
-      if (query) {
-        filtered = activeWorkOrderRows.filter(function(row) {
-          return [
-            row.serviceArea, row.namaHsa, row.sto, row.groupCaring,
-            row.noInet, row.statusTactical, row.keteranganTactical, row.tanggalTactical
-          ].some(function(v) { return String(v || '').toLowerCase().includes(query); });
-        });
-      }
-
-      if (resetPage) currentWorkOrderPage = 1;
-
-      renderWorkOrderRows(filtered, query);
-    }
-
-    function clearWorkOrderSearchFilter() {
-      const input = document.getElementById('woSearchInput');
-      input.value = '';
-      input.focus();
-      applyWorkOrderSearchFilter(true);
-    }
-
-    function changeWorkOrderPageSize(val) {
-      workOrderPageSize = parseInt(val, 10) || 10;
-      currentWorkOrderPage = 1;
-      applyWorkOrderSearchFilter(false);
-    }
-
-    function goToWorkOrderPage(page) {
-      currentWorkOrderPage = page;
-      applyWorkOrderSearchFilter(false);
-    }
-
-    function renderWorkOrderPaginationControls(totalRows, totalPages) {
-      const bar = document.getElementById('woPaginationBar');
-      if (totalRows === 0) { bar.style.display = 'none'; return; }
-      bar.style.display = 'flex';
-
-      const startIdx = (currentWorkOrderPage - 1) * workOrderPageSize + 1;
-      const endIdx   = Math.min(currentWorkOrderPage * workOrderPageSize, totalRows);
-
-      document.getElementById('woPaginationInfo').innerText = `Menampilkan ${startIdx}–${endIdx} dari ${totalRows} data`;
-      document.getElementById('woPaginationCurrent').innerText = `${currentWorkOrderPage} / ${totalPages}`;
-      document.getElementById('woBtnPrevPage').disabled = currentWorkOrderPage <= 1;
-      document.getElementById('woBtnNextPage').disabled = currentWorkOrderPage >= totalPages;
-    }
-
-    function renderWorkOrderRows(data, query) {
-      const tbody = document.getElementById('wo-rows-target');
-
-      if (!data || data.length === 0) {
-        currentWorkOrderPage = 1;
-        let icon = 'fa-inbox';
-        let emptyMsg = 'Tidak ada data work order.';
-        if (query) {
-          icon = 'fa-magnifying-glass';
-          emptyMsg = `Tidak ada data yang cocok dengan pencarian "${escapeHtml(query)}".`;
-        }
-        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:40px 20px;color:var(--text-muted);">
-          <i class="fa-solid ${icon}" style="font-size:22px;opacity:0.35;display:block;margin-bottom:10px;"></i>
-          ${emptyMsg}
-        </td></tr>`;
-        renderWorkOrderPaginationControls(0, 0);
-        return;
-      }
-
-      const totalPages = Math.max(1, Math.ceil(data.length / workOrderPageSize));
-      if (currentWorkOrderPage > totalPages) currentWorkOrderPage = totalPages;
-      if (currentWorkOrderPage < 1) currentWorkOrderPage = 1;
-      const startIdx = (currentWorkOrderPage - 1) * workOrderPageSize;
-      const pageData = data.slice(startIdx, startIdx + workOrderPageSize);
-
-      const rowsHtml = pageData.map(function(row) {
-        let badgeClass = "badge lainnya";
-        if (row.statusTactical === "OPEN")     badgeClass = "badge open";
-        if (row.statusTactical === "ASSIGN")   badgeClass = "badge assign";
-        if (row.statusTactical === "KENDALA")  badgeClass = "badge pending";
-        if (row.statusTactical === "CANCEL")   badgeClass = "badge cancel";
-        if (row.statusTactical === "CLOSE")    badgeClass = "badge close";
-        if (row.statusTactical === "COMPLETE") badgeClass = "badge solved";
-
-        return `
-          <tr>
-            <td>${escapeHtml(row.serviceArea)||'-'}</td>
-            <td>${escapeHtml(row.namaHsa)||'-'}</td>
-            <td style="color:var(--accent-color);"><i class="fa-solid fa-location-dot" style="font-size:10px;"></i> ${escapeHtml(row.sto)||'-'}</td>
-            <td>${escapeHtml(row.groupCaring)||'-'}</td>
-            <td>${escapeHtml(row.noInet)||'-'}</td>
-            <td><span class="${badgeClass}">${escapeHtml(row.statusTactical)||'-'}</span></td>
-            <td style="max-width:220px;white-space:normal;color:var(--text-muted);">${escapeHtml(row.keteranganTactical)||'-'}</td>
-            <td>${escapeHtml(row.tanggalTactical)||'-'}</td>
-          </tr>`;
-      });
-
-      tbody.innerHTML = rowsHtml.join("");
-      renderWorkOrderPaginationControls(data.length, totalPages);
-    }
-
-    function forceRefreshWarehouseData() {
-      document.querySelector('.btn-refresh').innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Loading...`;
-      fetchWarehouseDataFromServer();
-    }
-
-    function fetchWarehouseDataFromServer() {
-      if (isFetchingWarehouse) return;
-      isFetchingWarehouse = true;
-
-      const wrap = document.getElementById('warehousePivotTableWrap');
-      if (!warehouseLoadedOnce) {
-        wrap.innerHTML = `<div style="text-align:center;color:var(--text-muted);padding:40px 0;">
-          <i class="fa-solid fa-spinner fa-spin" style="font-size:20px;display:block;margin-bottom:10px;opacity:0.6;"></i>
-          Memuat data warehouse...
-        </div>`;
-      }
-
-      google.script.run
-        .withSuccessHandler(function(response) {
-          isFetchingWarehouse = false;
-          warehouseLoadedOnce = true;
-          const btn = document.querySelector('.btn-refresh');
-          if (btn) btn.innerHTML = `<i class="fa-solid fa-rotate"></i> Refresh Data`;
-          renderWarehousePivotTable('warehousePivotTableWrap', response);
-
-          renderWarehouseMerkTable('warehouseMerkTableWrap', response);
-
-          renderPivotCrossTable('warehouseInvStatusTableWrap', response.pivotWhSoInv, 'WH SO INV');
-
-          lastSavedWarehouseGrandTotal = response.grandTotal;
-          buildWarehouseProdukPieChart(response.grandTotal ? response.grandTotal.TOTAL : null);
-
-          activeWarehouseDetailRows = response.detailData || [];
-          applyWarehouseDetailSearchFilter(false);
-        })
-        .withFailureHandler(function(err) {
-          isFetchingWarehouse = false;
-          const btn = document.querySelector('.btn-refresh');
-          if (btn) btn.innerHTML = `<i class="fa-solid fa-rotate"></i> Refresh Data`;
-          console.error('Gagal mengambil data warehouse:', err.message);
-          wrap.innerHTML = `<div style="text-align:center;color:var(--danger-color);padding:40px 0;">
-            <i class="fa-solid fa-triangle-exclamation" style="font-size:22px;opacity:0.6;display:block;margin-bottom:10px;"></i>
-            Gagal memuat data warehouse: ${escapeHtml(err.message)}
-          </div>`;
-        })
-        .getWarehouseData();
-    }
-
     function renderWarehousePivotTable(wrapId, response) {
       const wrap = document.getElementById(wrapId);
       if (!wrap) return;
@@ -4852,178 +3060,6 @@ button,input,select,textarea{font-family:inherit}
         </table>`;
     }
 
-    // Pie chart: distribusi jumlah & persentase PRODUK ONT (Single Band /
-    // Dual Band / Premium) digabung dari SEMUA merk & semua Service Area.
-    // totalGroup = grandTotal.TOTAL dari getWarehouseData(), jadi tidak perlu
-    // hitung ulang — cukup pakai angka yang sama dengan baris GRAND TOTAL
-    // di tabel "Total Stock ONT per Merk & Tipe" di atas.
-    function buildWarehouseProdukPieChart(totalGroup) {
-      const canvas = document.getElementById('warehouseProdukPieChart');
-      if (!canvas) return;
-      if (warehouseProdukPieChartObj) warehouseProdukPieChartObj.destroy();
-
-      const g = totalGroup || { singleBand: 0, dualBand: 0, premium: 0, total: 0 };
-      const isDark = document.body.getAttribute('data-theme') === 'dark';
-      const segments = [
-        { label: 'Single Band', value: g.singleBand || 0, color: '#1F6FD1' },
-        { label: 'Dual Band',   value: g.dualBand   || 0, color: '#00BCD4' },
-        { label: 'Premium',     value: g.premium    || 0, color: '#FFC107' }
-      ];
-      const total = segments.reduce((sum, s) => sum + s.value, 0);
-
-      const legendEl = document.getElementById('warehouseProdukPieLegend');
-      legendEl.innerHTML = segments.map(function(s) {
-        const pct = total > 0 ? Math.round((s.value / total) * 100) : 0;
-        return `<div class="donut-legend-item">
-          <span class="donut-legend-dot" style="background:${s.color};"></span>
-          ${s.label}
-          <span class="donut-legend-pct">${Math.round(s.value).toLocaleString('id-ID')} (${pct}%)</span>
-        </div>`;
-      }).join('');
-
-      if (total === 0) return;
-
-      warehouseProdukPieChartObj = new Chart(canvas.getContext('2d'), {
-        type: 'pie',
-        data: {
-          labels: segments.map(s => s.label),
-          datasets: [{
-            data: segments.map(s => s.value),
-            backgroundColor: segments.map(s => s.color),
-            borderColor: isDark ? '#171a24' : '#ffffff',
-            borderWidth: 2
-          }]
-        },
-        options: {
-          responsive: true, maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              callbacks: {
-                label: function(ctx) {
-                  const pct = total > 0 ? Math.round((ctx.parsed / total) * 100) : 0;
-                  return ` ${ctx.label}: ${Math.round(ctx.parsed).toLocaleString('id-ID')} (${pct}%)`;
-                }
-              }
-            }
-          }
-        }
-      });
-    }
-
-    // ── TABEL DETAIL DATA WAREHOUSE (raw per-baris sheet "Data WH") ──
-    // Pola search + dropdown jumlah baris + pagination SAMA PERSIS dengan
-    // tabel Detail Order di Dashboard > Tactical (applyTacticalSearchFilter
-    // dkk), supaya konsisten UX-nya di seluruh app.
-    function applyWarehouseDetailSearchFilter(resetPage) {
-      if (resetPage === undefined) resetPage = true;
-      const query = document.getElementById('whDetailSearchInput').value.trim().toLowerCase();
-      const clearBtn = document.getElementById('whDetailSearchClearBtn');
-      clearBtn.classList.toggle('show', query.length > 0);
-
-      let filtered = activeWarehouseDetailRows;
-      if (query) {
-        filtered = activeWarehouseDetailRows.filter(function(row) {
-          return [
-            row.whSoInv, row.serviceArea, row.owner, row.statusStock, row.jenis,
-            row.produkOnt, row.merk, row.type, row.status, row.kategori, row.statusData
-          ].some(function(v) { return String(v || '').toLowerCase().includes(query); });
-        });
-      }
-
-      if (resetPage) currentWarehouseDetailPage = 1;
-
-      renderWarehouseDetailRows(filtered, query);
-    }
-
-    function clearWarehouseDetailSearchFilter() {
-      const input = document.getElementById('whDetailSearchInput');
-      input.value = '';
-      input.focus();
-      applyWarehouseDetailSearchFilter(true);
-    }
-
-    function changeWarehouseDetailPageSize(val) {
-      warehouseDetailPageSize = parseInt(val, 10) || 10;
-      currentWarehouseDetailPage = 1;
-      applyWarehouseDetailSearchFilter(false);
-    }
-
-    function goToWarehouseDetailPage(page) {
-      currentWarehouseDetailPage = page;
-      applyWarehouseDetailSearchFilter(false);
-    }
-
-    function renderWarehouseDetailPaginationControls(totalRows, totalPages) {
-      const bar = document.getElementById('whDetailPaginationBar');
-      if (totalRows === 0) { bar.style.display = 'none'; return; }
-      bar.style.display = 'flex';
-
-      const startIdx = (currentWarehouseDetailPage - 1) * warehouseDetailPageSize + 1;
-      const endIdx   = Math.min(currentWarehouseDetailPage * warehouseDetailPageSize, totalRows);
-
-      document.getElementById('whDetailPaginationInfo').innerText = `Menampilkan ${startIdx}–${endIdx} dari ${totalRows} data`;
-      document.getElementById('whDetailPaginationCurrent').innerText = `${currentWarehouseDetailPage} / ${totalPages}`;
-      document.getElementById('whDetailBtnPrevPage').disabled = currentWarehouseDetailPage <= 1;
-      document.getElementById('whDetailBtnNextPage').disabled = currentWarehouseDetailPage >= totalPages;
-    }
-
-    function renderWarehouseDetailRows(data, query) {
-      const tbody = document.getElementById('wh-detail-rows-target');
-
-      if (!data || data.length === 0) {
-        currentWarehouseDetailPage = 1;
-        let icon = 'fa-inbox';
-        let emptyMsg = 'Tidak ada data warehouse.';
-        if (query) {
-          icon = 'fa-magnifying-glass';
-          emptyMsg = `Tidak ada data yang cocok dengan pencarian "${escapeHtml(query)}".`;
-        }
-        tbody.innerHTML = `<tr><td colspan="14" style="text-align:center;padding:40px 20px;color:var(--text-muted);">
-          <i class="fa-solid ${icon}" style="font-size:22px;opacity:0.35;display:block;margin-bottom:10px;"></i>
-          ${emptyMsg}
-        </td></tr>`;
-        renderWarehouseDetailPaginationControls(0, 0);
-        return;
-      }
-
-      const totalPages = Math.max(1, Math.ceil(data.length / warehouseDetailPageSize));
-      if (currentWarehouseDetailPage > totalPages) currentWarehouseDetailPage = totalPages;
-      if (currentWarehouseDetailPage < 1) currentWarehouseDetailPage = 1;
-      const startIdx = (currentWarehouseDetailPage - 1) * warehouseDetailPageSize;
-      const pageData = data.slice(startIdx, startIdx + warehouseDetailPageSize);
-
-      const fmt = function(n) { return Math.round(n || 0).toLocaleString('id-ID'); };
-
-      const rowsHtml = pageData.map(function(row) {
-        let statusDataBadge = 'badge lainnya';
-        if (row.statusData === 'UPDATED')     statusDataBadge = 'badge solved';
-        else if (row.statusData === 'NOT UPDATED') statusDataBadge = 'badge pending';
-
-        const deviasiColor = row.deviasi < 0 ? 'var(--danger-color)' : (row.deviasi > 0 ? 'var(--success-color)' : 'var(--text-main)');
-
-        return `
-          <tr>
-            <td>${escapeHtml(row.whSoInv)||'-'}</td>
-            <td>${escapeHtml(row.serviceArea)||'-'}</td>
-            <td>${escapeHtml(row.owner)||'-'}</td>
-            <td>${escapeHtml(row.statusStock)||'-'}</td>
-            <td>${escapeHtml(row.jenis)||'-'}</td>
-            <td>${escapeHtml(row.produkOnt)||'-'}</td>
-            <td>${escapeHtml(row.merk)||'-'}</td>
-            <td>${escapeHtml(row.type)||'-'}</td>
-            <td style="text-align:right;">${fmt(row.stockHariIni)}</td>
-            <td style="text-align:right;">${fmt(row.stockKemarin)}</td>
-            <td style="text-align:right;color:${deviasiColor};font-weight:600;">${fmt(row.deviasi)}</td>
-            <td>${escapeHtml(row.status)||'-'}</td>
-            <td>${escapeHtml(row.kategori)||'-'}</td>
-            <td><span class="${statusDataBadge}">${escapeHtml(row.statusData)||'-'}</span></td>
-          </tr>`;
-      });
-
-      tbody.innerHTML = rowsHtml.join("");
-      renderWarehouseDetailPaginationControls(data.length, totalPages);
-    }
   </script>
 
   <!-- ── PARTIKEL LATAR BELAKANG (identik dengan login_v3.html) ──
