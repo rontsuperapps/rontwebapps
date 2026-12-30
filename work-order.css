@@ -1,0 +1,14 @@
+/* Monitoring Work Order (compact) */
+#page-workorder .mg-card{padding:8px 10px}
+#page-workorder .mg-card h3 i{color:var(--tsel-red)}
+.wo-wrap{overflow-x:auto;margin-top:4px}
+.wo-table{width:100%;min-width:1180px;border-collapse:collapse;font-size:10.5px;color:var(--text-main)}
+.wo-table th,.wo-table td{border:1px solid var(--border-color)}
+.wo-table th{text-align:center;vertical-align:middle;padding:3px 4px;font-size:9px;font-weight:600;text-transform:uppercase;color:var(--text-muted);background:var(--table-th-bg);line-height:1.2}
+.wo-table td{padding:2px 5px;text-align:right;white-space:nowrap;line-height:1.35}
+.wo-table td:first-child{text-align:left}
+.wo-table tbody tr:hover td{background:var(--table-th-bg)}
+.wo-table .wo-b{font-weight:800;color:var(--text-title)}
+.wo-table .wo-red,.wo-table .wo-minus{color:#EC1C24;font-weight:700}
+.wo-table .wo-plus{color:#12A150}
+.wo-table .wo-total td{font-weight:800;background:var(--table-th-bg)}
